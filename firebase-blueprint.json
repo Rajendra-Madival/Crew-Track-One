@@ -1,0 +1,509 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and workspace membership index (owner-only PII isolation).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "activeTeamId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "teamIds": {
+          "type": "array",
+          "description": "Bounded list of joined team IDs (max 20)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "photoURL", "activeTeamId", "teamIds", "createdAt", "updatedAt"]
+    },
+    "TeamWorkspace": {
+      "title": "TeamWorkspace",
+      "description": "Shared team workspace root containing default currency, invite code, and ownership.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP", "SGD"]
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "currency", "inviteCode", "ownerId", "memberCount", "createdAt", "updatedAt"]
+    },
+    "TeamInvite": {
+      "title": "TeamInvite",
+      "description": "Invite code lookup mapping to a team workspace without exposing member PII.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "teamId", "teamName", "createdBy", "createdAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Team member profile within a workspace (no raw email PII stored here).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "specialty": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "member"]
+        },
+        "joinedViaCode": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]*$"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "teamId", "displayName", "photoURL", "specialty", "role", "joinedViaCode", "joinedAt", "updatedAt"]
+    },
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Tracked hackathon or internship with deadline, fee split, participants, and important notes.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "type": {
+          "type": "string",
+          "enum": ["hackathon", "internship"]
+        },
+        "organizer": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "enum": ["researching", "registered", "submitted", "shortlisted", "selected", "archived"]
+        },
+        "lastDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "eventStartDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "eventEndDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "isFree": {
+          "type": "boolean"
+        },
+        "feeAmount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP", "SGD"]
+        },
+        "feePerMember": {
+          "type": "boolean"
+        },
+        "rewardSummary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["online", "in-person", "hybrid"]
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "officialUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "submissionUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "teamSizeMin": {
+          "type": "integer"
+        },
+        "teamSizeMax": {
+          "type": "integer"
+        },
+        "tracks": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "participants": {
+          "type": "array",
+          "description": "Bounded list (max 15) of assigned team members, roles, and fee split status."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "teamId", "title", "type", "organizer", "status", "lastDate",
+        "eventStartDate", "eventEndDate", "isFree", "feeAmount", "currency",
+        "feePerMember", "rewardSummary", "mode", "location", "officialUrl",
+        "submissionUrl", "teamSizeMin", "teamSizeMax", "tracks", "notes",
+        "participants", "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "TeamResource": {
+      "title": "TeamResource",
+      "description": "Shared hackathon preparation material, template, boilerplate repository, or documentation link for a team workspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500,
+          "pattern": "^https?://.+"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["prep", "template", "boilerplate", "design", "docs", "other"]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "tags": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "addedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "addedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "teamId", "title", "url", "category", "description",
+        "tags", "pinned", "addedByUid", "addedByName", "createdAt", "updatedAt"
+      ]
+    },
+    "TeamActivity": {
+      "title": "TeamActivity",
+      "description": "Immutable chronological workspace activity log entry tracking opportunities, status changes, payments, and shared resources.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "opportunity_added",
+            "opportunity_updated",
+            "opportunity_deleted",
+            "status_changed",
+            "payment_updated",
+            "resource_added",
+            "resource_updated",
+            "resource_deleted",
+            "note_added",
+            "note_updated",
+            "note_deleted"
+          ]
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["opportunity", "resource", "payment", "note"]
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "targetTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "teamId", "type", "targetType", "targetId", "targetTitle",
+        "detail", "actorUid", "actorName", "createdAt"
+      ]
+    },
+    "TeamNote": {
+      "title": "TeamNote",
+      "description": "Shared workspace quick note for team meeting minutes, brainstorm ideas, and general reminders.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["meeting", "brainstorm", "general"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "teamId", "category", "content", "pinned",
+        "authorUid", "authorName", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and active workspace pointer."
+    },
+    "/invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/TeamInvite" },
+      "description": "Shareable invite code lookup for joining a team workspace."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/TeamWorkspace" },
+      "description": "Shared team workspace configuration and metadata."
+    },
+    "/teams/{teamId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Authorized team members inside a workspace."
+    },
+    "/teams/{teamId}/opportunities/{opportunityId}": {
+      "schema": { "$ref": "#/entities/Opportunity" },
+      "description": "Hackathons and internships tracked by the team."
+    },
+    "/teams/{teamId}/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/TeamResource" },
+      "description": "Shared team preparation links, templates, and boilerplate repositories."
+    },
+    "/teams/{teamId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/TeamActivity" },
+      "description": "Append-only workspace activity feed entries for team changes."
+    },
+    "/teams/{teamId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/TeamNote" },
+      "description": "Shared team quick notes for meeting minutes and brainstorm ideas."
+    }
+  }
+}

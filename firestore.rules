@@ -1,0 +1,467 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 32 && code.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidCurrency(c) {
+      return c in ['INR', 'USD', 'EUR', 'GBP', 'SGD'];
+    }
+
+    // --- Master Gate Membership Helpers ---
+    function isTeamMember(teamId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid));
+    }
+
+    function isTeamAdmin(teamId) {
+      return isTeamMember(teamId)
+        && get(/databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUser(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'photoURL', 'activeTeamId', 'teamIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'activeTeamId', 'teamIds', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.activeTeamId is string && data.activeTeamId.size() <= 128 && data.activeTeamId.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.teamIds is list && data.teamIds.size() <= 20
+        && (data.teamIds.size() == 0 || (data.teamIds[0] is string && data.teamIds[0].size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTeam(data, teamId) {
+      return data.keys().hasAll(['id', 'name', 'currency', 'inviteCode', 'ownerId', 'memberCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'currency', 'inviteCode', 'ownerId', 'memberCount', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == teamId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && isValidCurrency(data.currency)
+        && isValidCode(data.inviteCode)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.memberCount is int && data.memberCount >= 1 && data.memberCount <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvite(data, inviteCode) {
+      return data.keys().hasAll(['code', 'teamId', 'teamName', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['code', 'teamId', 'teamName', 'createdBy', 'createdAt'])
+        && data.code is string && data.code == inviteCode && isValidCode(data.code)
+        && data.teamId is string && isValidId(data.teamId)
+        && data.teamName is string && data.teamName.size() >= 1 && data.teamName.size() <= 100
+        && data.createdBy is string && data.createdBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMember(data, teamId, memberId) {
+      return data.keys().hasAll(['uid', 'teamId', 'displayName', 'photoURL', 'specialty', 'role', 'joinedViaCode', 'joinedAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'teamId', 'displayName', 'photoURL', 'specialty', 'role', 'joinedViaCode', 'joinedAt', 'updatedAt'])
+        && data.uid is string && data.uid == memberId && isValidId(data.uid)
+        && data.teamId is string && data.teamId == teamId && isValidId(data.teamId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.specialty is string && data.specialty.size() <= 80
+        && data.role in ['admin', 'member']
+        && data.joinedViaCode is string && data.joinedViaCode.size() <= 32 && data.joinedViaCode.matches('^[A-Z0-9_\\-]*$')
+        && data.joinedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOpportunity(data, teamId, opportunityId) {
+      return data.keys().hasAll([
+          'id', 'teamId', 'title', 'type', 'organizer', 'status', 'lastDate',
+          'eventStartDate', 'eventEndDate', 'isFree', 'feeAmount', 'currency',
+          'feePerMember', 'rewardSummary', 'mode', 'location', 'officialUrl',
+          'submissionUrl', 'teamSizeMin', 'teamSizeMax', 'tracks', 'notes',
+          'participants', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teamId', 'title', 'type', 'organizer', 'status', 'lastDate',
+          'eventStartDate', 'eventEndDate', 'isFree', 'feeAmount', 'currency',
+          'feePerMember', 'rewardSummary', 'mode', 'location', 'officialUrl',
+          'submissionUrl', 'teamSizeMin', 'teamSizeMax', 'tracks', 'notes',
+          'participants', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == opportunityId
+        && data.teamId is string && data.teamId == teamId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.type in ['hackathon', 'internship']
+        && data.organizer is string && data.organizer.size() <= 140
+        && data.status in ['researching', 'registered', 'submitted', 'shortlisted', 'selected', 'archived']
+        && data.lastDate is string && data.lastDate.size() <= 32
+        && data.eventStartDate is string && data.eventStartDate.size() <= 32
+        && data.eventEndDate is string && data.eventEndDate.size() <= 32
+        && data.isFree is bool
+        && (data.feeAmount is int || data.feeAmount is float) && data.feeAmount >= 0 && data.feeAmount <= 10000000
+        && isValidCurrency(data.currency)
+        && data.feePerMember is bool
+        && data.rewardSummary is string && data.rewardSummary.size() <= 160
+        && data.mode in ['online', 'in-person', 'hybrid']
+        && data.location is string && data.location.size() <= 140
+        && data.officialUrl is string && data.officialUrl.size() <= 500
+        && data.submissionUrl is string && data.submissionUrl.size() <= 500
+        && data.teamSizeMin is int && data.teamSizeMin >= 1 && data.teamSizeMin <= 50
+        && data.teamSizeMax is int && data.teamSizeMax >= data.teamSizeMin && data.teamSizeMax <= 50
+        && data.tracks is string && data.tracks.size() <= 300
+        && data.notes is string && data.notes.size() <= 4000
+        && data.participants is list && data.participants.size() <= 15
+        && (data.participants.size() == 0 || (
+          data.participants[0] is map
+          && data.participants[0].uid is string
+          && data.participants[0].name is string
+          && data.participants[0].role is string
+          && (data.participants[0].feeShare is int || data.participants[0].feeShare is float)
+          && data.participants[0].feeShare >= 0
+          && data.participants[0].paymentStatus in ['paid', 'pending', 'waived']
+        ))
+        && data.createdBy is string && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResource(data, teamId, resourceId) {
+      return data.keys().hasAll([
+          'id', 'teamId', 'title', 'url', 'category', 'description',
+          'tags', 'pinned', 'addedByUid', 'addedByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teamId', 'title', 'url', 'category', 'description',
+          'tags', 'pinned', 'addedByUid', 'addedByName', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == resourceId
+        && data.teamId is string && data.teamId == teamId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 500 && data.url.matches('^https?://.+')
+        && data.category in ['prep', 'template', 'boilerplate', 'design', 'docs', 'other']
+        && data.description is string && data.description.size() <= 600
+        && data.tags is string && data.tags.size() <= 200
+        && data.pinned is bool
+        && data.addedByUid is string && isValidId(data.addedByUid)
+        && data.addedByName is string && data.addedByName.size() >= 1 && data.addedByName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data, teamId, activityId) {
+      return data.keys().hasAll([
+          'id', 'teamId', 'type', 'targetType', 'targetId',
+          'targetTitle', 'detail', 'actorUid', 'actorName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teamId', 'type', 'targetType', 'targetId',
+          'targetTitle', 'detail', 'actorUid', 'actorName', 'createdAt'
+        ])
+        && data.id is string && data.id == activityId
+        && data.teamId is string && data.teamId == teamId
+        && data.type in [
+          'opportunity_added', 'opportunity_updated', 'opportunity_deleted',
+          'status_changed', 'payment_updated',
+          'resource_added', 'resource_updated', 'resource_deleted',
+          'note_added', 'note_updated', 'note_deleted'
+        ]
+        && data.targetType in ['opportunity', 'resource', 'payment', 'note']
+        && data.targetId is string && data.targetId.size() <= 128 && data.targetId.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 160
+        && data.detail is string && data.detail.size() <= 240
+        && data.actorUid is string && isValidId(data.actorUid)
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNote(data, teamId, noteId) {
+      return data.keys().hasAll([
+          'id', 'teamId', 'category', 'content', 'pinned',
+          'authorUid', 'authorName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teamId', 'category', 'content', 'pinned',
+          'authorUid', 'authorName', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == noteId
+        && data.teamId is string && data.teamId == teamId
+        && data.category in ['meeting', 'brainstorm', 'general']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 1500
+        && data.pinned is bool
+        && data.authorUid is string && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Private User Profiles (Owner-only PII)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUser(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'activeTeamId', 'teamIds', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 2. Invite Lookup Codes (Single-doc get only; no enumeration)
+    match /invites/{inviteCode} {
+      allow get: if isVerified() && isValidCode(inviteCode);
+      allow list: if false;
+      allow create: if isVerified()
+        && isValidCode(inviteCode)
+        && isValidInvite(incoming(), inviteCode)
+        && incoming().createdAt == request.time
+        && (
+          isTeamAdmin(incoming().teamId)
+          || getAfter(/databases/$(database)/documents/teams/$(incoming().teamId)).data.ownerId == request.auth.uid
+        );
+      allow update: if false;
+      allow delete: if isVerified()
+        && isValidCode(inviteCode)
+        && (existing().createdBy == request.auth.uid || isTeamAdmin(existing().teamId));
+    }
+
+    // 3. Team Workspaces
+    match /teams/{teamId} {
+      allow get: if isSignedIn() && isValidId(teamId) && isTeamMember(teamId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(teamId)
+        && isValidTeam(incoming(), teamId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().memberCount == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid));
+      allow update: if isVerified()
+        && isValidId(teamId)
+        && isValidTeam(incoming(), teamId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isTeamAdmin(teamId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'currency', 'inviteCode', 'memberCount', 'updatedAt']))
+          || (
+            !isTeamMember(teamId)
+            && existsAfter(/databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid))
+            && incoming().memberCount == existing().memberCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerified() && isValidId(teamId) && existing().ownerId == request.auth.uid;
+
+      // 4. Team Members Subcollection
+      match /members/{memberId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(memberId) && isTeamMember(teamId);
+        allow list: if isSignedIn() && isTeamMember(teamId);
+        allow create: if isVerified()
+          && isValidId(teamId)
+          && isValidId(memberId)
+          && isValidMember(incoming(), teamId, memberId)
+          && incoming().uid == request.auth.uid
+          && incoming().joinedAt == request.time
+          && incoming().updatedAt == request.time
+          && (
+            (
+              incoming().role == 'admin'
+              && getAfter(/databases/$(database)/documents/teams/$(teamId)).data.ownerId == request.auth.uid
+            )
+            || (
+              incoming().role == 'member'
+              && isValidCode(incoming().joinedViaCode)
+              && get(/databases/$(database)/documents/invites/$(incoming().joinedViaCode)).data.teamId == teamId
+            )
+          );
+        allow update: if isVerified()
+          && isValidId(teamId)
+          && isValidId(memberId)
+          && isValidMember(incoming(), teamId, memberId)
+          && incoming().uid == existing().uid
+          && incoming().teamId == existing().teamId
+          && incoming().joinedViaCode == existing().joinedViaCode
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().updatedAt == request.time
+          && (
+            (isTeamAdmin(teamId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'specialty', 'role', 'updatedAt']))
+            || (request.auth.uid == memberId && isTeamMember(teamId) && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'specialty', 'updatedAt']))
+          );
+        allow delete: if isVerified()
+          && isValidId(teamId)
+          && isValidId(memberId)
+          && (
+            (isTeamAdmin(teamId) && memberId != get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId)
+            || (request.auth.uid == memberId && memberId != get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId)
+          );
+      }
+
+      // 5. Tracked Hackathons & Internships Subcollection
+      match /opportunities/{opportunityId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(opportunityId) && isTeamMember(teamId);
+        allow list: if isSignedIn() && isTeamMember(teamId);
+        allow create: if isVerified()
+          && isValidId(teamId)
+          && isValidId(opportunityId)
+          && isTeamMember(teamId)
+          && isValidOpportunity(incoming(), teamId, opportunityId)
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(teamId)
+          && isValidId(opportunityId)
+          && isTeamMember(teamId)
+          && isValidOpportunity(incoming(), teamId, opportunityId)
+          && incoming().id == existing().id
+          && incoming().teamId == existing().teamId
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (existing().status != 'archived' || isTeamAdmin(teamId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'type', 'organizer', 'status', 'lastDate', 'eventStartDate', 'eventEndDate',
+            'isFree', 'feeAmount', 'currency', 'feePerMember', 'rewardSummary', 'mode', 'location',
+            'officialUrl', 'submissionUrl', 'teamSizeMin', 'teamSizeMax', 'tracks', 'notes',
+            'participants', 'updatedAt'
+          ]);
+        allow delete: if isVerified()
+          && isValidId(teamId)
+          && isValidId(opportunityId)
+          && (isTeamAdmin(teamId) || existing().createdBy == request.auth.uid);
+      }
+
+      // 6. Shared Team Resources Subcollection
+      match /resources/{resourceId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(resourceId) && isTeamMember(teamId);
+        allow list: if isSignedIn() && isTeamMember(teamId);
+        allow create: if isVerified()
+          && isValidId(teamId)
+          && isValidId(resourceId)
+          && isTeamMember(teamId)
+          && isValidResource(incoming(), teamId, resourceId)
+          && incoming().addedByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(teamId)
+          && isValidId(resourceId)
+          && isTeamMember(teamId)
+          && isValidResource(incoming(), teamId, resourceId)
+          && incoming().id == existing().id
+          && incoming().teamId == existing().teamId
+          && incoming().addedByUid == existing().addedByUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              (isTeamAdmin(teamId) || existing().addedByUid == request.auth.uid)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'title', 'url', 'category', 'description', 'tags', 'pinned', 'updatedAt'
+              ])
+            )
+            || incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt'])
+          );
+        allow delete: if isVerified()
+          && isValidId(teamId)
+          && isValidId(resourceId)
+          && isTeamMember(teamId)
+          && (isTeamAdmin(teamId) || existing().addedByUid == request.auth.uid);
+      }
+
+      // 7. Team Activity Feed Subcollection (Append-Only)
+      match /activities/{activityId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(activityId) && isTeamMember(teamId);
+        allow list: if isSignedIn() && isTeamMember(teamId);
+        allow create: if isVerified()
+          && isValidId(teamId)
+          && isValidId(activityId)
+          && isTeamMember(teamId)
+          && isValidActivity(incoming(), teamId, activityId)
+          && incoming().actorUid == request.auth.uid
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified()
+          && isValidId(teamId)
+          && isValidId(activityId)
+          && isTeamAdmin(teamId);
+      }
+
+      // 8. Team Quick Notes Subcollection
+      match /notes/{noteId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(noteId) && isTeamMember(teamId);
+        allow list: if isSignedIn() && isTeamMember(teamId);
+        allow create: if isVerified()
+          && isValidId(teamId)
+          && isValidId(noteId)
+          && isTeamMember(teamId)
+          && isValidNote(incoming(), teamId, noteId)
+          && incoming().authorUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(teamId)
+          && isValidId(noteId)
+          && isTeamMember(teamId)
+          && isValidNote(incoming(), teamId, noteId)
+          && incoming().id == existing().id
+          && incoming().teamId == existing().teamId
+          && incoming().authorUid == existing().authorUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              (isTeamAdmin(teamId) || existing().authorUid == request.auth.uid)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'category', 'content', 'pinned', 'updatedAt'
+              ])
+            )
+            || incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt'])
+          );
+        allow delete: if isVerified()
+          && isValidId(teamId)
+          && isValidId(noteId)
+          && isTeamMember(teamId)
+          && (isTeamAdmin(teamId) || existing().authorUid == request.auth.uid);
+      }
+    }
+  }
+}

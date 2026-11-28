@@ -1,0 +1,6 @@
+{
+  "name": "CrewTrack",
+  "description": "Shared team workspace to track joined hackathons, internships, deadlines, registration fees, and teammate roles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
