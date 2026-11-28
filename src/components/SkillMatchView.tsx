@@ -638,7 +638,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
           type="button"
           disabled={loading || scanningResume || (skills.length === 0 && interests.length === 0)}
           onClick={() => void runSkillSearch()}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
         >
           {loading ? (
             <>
@@ -655,7 +655,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
       </div>
 
       {/* Skill Profile, Resume Scanner & Interests Card */}
-      <section className="bg-white border border-stone-200/80 rounded-2xl p-5 space-y-5">
+      <section className="bg-white border border-stone-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-stone-900">
@@ -698,7 +698,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
             const dropped = e.dataTransfer.files?.[0];
             if (dropped) handleResumeFile(dropped);
           }}
-          className={`rounded-xl border border-dashed p-4 transition-colors ${
+          className={`rounded-xl border border-dashed p-3.5 transition-colors ${
             resumeDragOver
               ? 'border-[#F25C2A] bg-[#F25C2A]/5'
               : 'border-stone-300 bg-stone-50/70'
@@ -717,7 +717,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-stone-900 text-white flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-stone-900 text-white flex items-center justify-center shrink-0">
                 {scanningResume ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
@@ -747,7 +747,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
                 type="button"
                 disabled={scanningResume}
                 onClick={() => setShowPasteResume((v) => !v)}
-                className="px-3 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-100 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap min-h-[34px]"
+                className="px-3 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-100 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap min-h-[36px]"
               >
                 {showPasteResume ? 'Close text' : 'Paste text'}
               </button>
@@ -755,9 +755,9 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
                 type="button"
                 disabled={scanningResume}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#F25C2A] rounded-lg hover:bg-[#df4f1e] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap min-h-[34px]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-stone-900 bg-white border border-stone-300 rounded-xl hover:bg-stone-50 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap min-h-[36px]"
               >
-                <Upload className="w-3.5 h-3.5" />
+                <Upload className="w-3.5 h-3.5 text-[#F25C2A]" />
                 {resumeMeta ? 'Rescan Resume' : 'Upload Resume'}
               </button>
             </div>
@@ -794,10 +794,10 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
         </div>
 
         {/* Active Technical Skills */}
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-stone-800">
-              Active Skills <span className="font-mono text-stone-400">({skills.length})</span>
+              Active Skills <span className="font-mono text-stone-500">({skills.length})</span>
             </span>
           </div>
 
@@ -808,7 +808,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
                 type="button"
                 onClick={() => removeSkill(skill)}
                 title={`Remove ${skill}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-stone-900 text-white rounded-lg hover:bg-stone-700 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[34px]"
               >
                 <span>{skill}</span>
                 <X className="w-3 h-3 opacity-80" />
@@ -828,12 +828,12 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
                 onChange={(e) => setSkillInput(e.target.value)}
                 placeholder="Add skill (e.g. Rust, FastAPI)..."
                 aria-label="Add a skill"
-                className="w-44 sm:w-52 px-3 py-1.5 text-xs text-stone-900 bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[34px]"
+                className="w-44 sm:w-52 px-3 py-1.5 text-xs text-stone-900 bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[36px]"
               />
               <button
                 type="submit"
                 disabled={!skillInput.trim()}
-                className="px-3 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-100 disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[34px]"
+                className="px-3 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-100 disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
               >
                 Add
               </button>
@@ -842,11 +842,11 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
 
           {/* Quick Preset Skill Buttons */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-stone-400 mr-1">Quick skills:</span>
+            <span className="text-xs text-stone-500 mr-1">Quick skills:</span>
             {PRESET_SKILLS.filter(
               (preset) => !skills.some((s) => s.toLowerCase() === preset.toLowerCase()),
             )
-              .slice(0, 8)
+              .slice(0, 6)
               .map((preset) => (
                 <button
                   key={preset}
@@ -861,14 +861,14 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
         </div>
 
         {/* Interests & Focus Areas */}
-        <div className="pt-3 border-t border-stone-100 space-y-2.5">
+        <div className="pt-3 border-t border-stone-100 space-y-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="text-xs font-semibold text-stone-800">
                 Your Interests &amp; Domains{' '}
-                <span className="font-mono text-stone-400">({interests.length})</span>
+                <span className="font-mono text-stone-500">({interests.length})</span>
               </span>
-              <p className="text-[11px] text-stone-500">
+              <p className="text-xs text-stone-500">
                 Pick tracks or industries you are interested in alongside your resume skills.
               </p>
             </div>
@@ -884,7 +884,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
                   onClick={() => toggleInterest(tag)}
                   className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     selected
-                      ? 'bg-[#F25C2A]/10 text-[#F25C2A] border-[#F25C2A]/40'
+                      ? 'bg-[#F25C2A]/10 text-[#c94418] border-[#F25C2A]/35'
                       : 'bg-stone-50 text-stone-600 border-stone-200/80 hover:bg-stone-100 hover:text-stone-900'
                   }`}
                 >
@@ -903,7 +903,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
                   type="button"
                   onClick={() => toggleInterest(custom)}
                   title={`Remove ${custom}`}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[#F25C2A]/10 text-[#F25C2A] border border-[#F25C2A]/40 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[#F25C2A]/10 text-[#c94418] border border-[#F25C2A]/35 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>{custom}</span>
                   <X className="w-3 h-3" />
@@ -923,12 +923,12 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
                 onChange={(e) => setInterestInput(e.target.value)}
                 placeholder="Add interest (e.g. HealthTech)..."
                 aria-label="Add a custom interest"
-                className="w-44 px-2.5 py-1 text-xs text-stone-900 bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[30px]"
+                className="w-44 px-2.5 py-1 text-xs text-stone-900 bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[36px]"
               />
               <button
                 type="submit"
                 disabled={!interestInput.trim()}
-                className="px-2.5 py-1 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-100 disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[30px]"
+                className="px-2.5 py-1 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-100 disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
               >
                 Add
               </button>
@@ -939,7 +939,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
         {/* Search Scope Bar */}
         <div className="pt-3 border-t border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center p-1 bg-stone-100 rounded-lg">
+            <div className="inline-flex items-center p-1 bg-stone-100 rounded-xl">
               {(
                 [
                   { id: 'all', label: 'All Types' },
@@ -954,7 +954,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
                     setFocus(tab.id);
                     void runSkillSearch({ focusVal: tab.id });
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     focus === tab.id
                       ? 'bg-white text-stone-900 shadow-xs'
                       : 'text-stone-600 hover:text-stone-900'
@@ -965,7 +965,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
               ))}
             </div>
 
-            <div className="inline-flex items-center p-1 bg-stone-100 rounded-lg">
+            <div className="inline-flex items-center p-1 bg-stone-100 rounded-xl">
               {(
                 [
                   { id: 'any', label: 'Any Mode' },
@@ -980,7 +980,7 @@ export const SkillMatchView: React.FC<SkillMatchViewProps> = ({
                     setModePreference(m.id);
                     void runSkillSearch({ modeVal: m.id });
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     modePreference === m.id
                       ? 'bg-white text-stone-900 shadow-xs'
                       : 'text-stone-600 hover:text-stone-900'

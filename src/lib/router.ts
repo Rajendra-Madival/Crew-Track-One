@@ -14,6 +14,7 @@ export const TAB_TO_PATH: Record<SidebarTab, string> = {
   resources: '/resources',
   matches: '/skill-match',
   team: '/team',
+  changelog: '/changelog',
 };
 
 export const TAB_TITLES: Record<SidebarTab, string> = {
@@ -26,6 +27,7 @@ export const TAB_TITLES: Record<SidebarTab, string> = {
   resources: 'Resources',
   matches: 'AI Skill Match',
   team: 'Team & Roster',
+  changelog: 'ChangeLog & Docs',
 };
 
 const PATH_TO_TAB: Record<string, SidebarTab> = {
@@ -39,6 +41,7 @@ const PATH_TO_TAB: Record<string, SidebarTab> = {
   '/skill-match': 'matches',
   '/matches': 'matches',
   '/team': 'team',
+  '/changelog': 'changelog',
 };
 
 const LANDING_SECTION_PATHS: Record<string, string> = {

@@ -182,7 +182,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     value={teamName}
                     onChange={(e) => setTeamName(e.target.value)}
                     placeholder="e.g. ByteBuilders Squad"
-                    className="w-full px-3.5 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900"
+                    className="w-full px-3.5 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
                   />
                 </div>
 
@@ -193,7 +193,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   <select
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                    className="w-full px-3.5 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900"
+                    className="w-full px-3.5 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
                   >
                     {Object.entries(CURRENCY_META).map(([code, meta]) => (
                       <option key={code} value={code}>
@@ -215,7 +215,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
                   placeholder="CREW-XXXXXX"
-                  className="w-full px-3.5 py-2 text-sm font-mono uppercase text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900"
+                  className="w-full px-3.5 py-2 text-sm font-mono uppercase text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
                 />
               </div>
             )}
@@ -238,7 +238,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 disabled:opacity-60 transition-colors cursor-pointer min-h-[44px]"
+              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-60 transition-colors cursor-pointer min-h-[40px]"
             >
               {submitting
                 ? mode === 'create'

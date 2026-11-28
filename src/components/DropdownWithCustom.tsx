@@ -34,8 +34,8 @@ export const DropdownWithCustom: React.FC<DropdownWithCustomProps> = ({
   const selectValue = showCustomInput ? CUSTOM_SENTINEL : value;
 
   const baseInputClass = compact
-    ? 'w-full px-2.5 py-1.5 text-xs text-stone-900 bg-white border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-stone-900 disabled:bg-stone-50'
-    : 'w-full px-3 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 disabled:bg-stone-50';
+    ? 'w-full px-2.5 py-1.5 text-xs text-stone-900 bg-white border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-stone-900 disabled:bg-stone-50 min-h-[36px]'
+    : 'w-full px-3 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 disabled:bg-stone-50 min-h-[40px]';
 
   return (
     <div className="space-y-1.5">

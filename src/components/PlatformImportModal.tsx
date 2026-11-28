@@ -209,7 +209,7 @@ export const PlatformImportModal: React.FC<PlatformImportModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close importer"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-full transition-colors cursor-pointer shrink-0"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-xl transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -237,7 +237,7 @@ export const PlatformImportModal: React.FC<PlatformImportModalProps> = ({
           </form>
 
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="inline-flex items-center p-0.5 bg-white border border-stone-200/90 rounded-xl">
+            <div className="inline-flex items-center p-1 bg-stone-100 rounded-xl">
               {(
                 [
                   { id: 'all', label: 'All Platforms' },
@@ -259,7 +259,7 @@ export const PlatformImportModal: React.FC<PlatformImportModalProps> = ({
                     }}
                     className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       active
-                        ? 'bg-stone-900 text-white'
+                        ? 'bg-white text-stone-900 shadow-xs'
                         : 'text-stone-600 hover:text-stone-900'
                     }`}
                   >
@@ -269,7 +269,7 @@ export const PlatformImportModal: React.FC<PlatformImportModalProps> = ({
               })}
             </div>
 
-            <div className="inline-flex items-center p-0.5 bg-white border border-stone-200/90 rounded-xl">
+            <div className="inline-flex items-center p-1 bg-stone-100 rounded-xl">
               <button
                 type="button"
                 onClick={() => {
@@ -278,7 +278,7 @@ export const PlatformImportModal: React.FC<PlatformImportModalProps> = ({
                 }}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   category === 'hackathons'
-                    ? 'bg-stone-900 text-white'
+                    ? 'bg-white text-stone-900 shadow-xs'
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
@@ -293,7 +293,7 @@ export const PlatformImportModal: React.FC<PlatformImportModalProps> = ({
                 }}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   category === 'internships'
-                    ? 'bg-stone-900 text-white'
+                    ? 'bg-white text-stone-900 shadow-xs'
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
@@ -350,7 +350,7 @@ export const PlatformImportModal: React.FC<PlatformImportModalProps> = ({
                           <span
                             className={`font-mono tabular-nums ${
                               deadline.urgency === 'critical' || deadline.urgency === 'overdue'
-                                ? 'text-[#F25C2A] font-semibold'
+                                ? 'text-[#c94418] font-semibold'
                                 : 'text-stone-600'
                             }`}
                           >
@@ -459,7 +459,7 @@ export const PlatformImportModal: React.FC<PlatformImportModalProps> = ({
               type="button"
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3.5 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 disabled:opacity-40 cursor-pointer min-h-[34px]"
+              className="px-3.5 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 disabled:opacity-40 cursor-pointer min-h-[36px]"
             >
               Previous
             </button>
@@ -467,7 +467,7 @@ export const PlatformImportModal: React.FC<PlatformImportModalProps> = ({
               type="button"
               disabled={loading || items.length < 6}
               onClick={() => setPage((p) => p + 1)}
-              className="px-3.5 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 disabled:opacity-40 cursor-pointer min-h-[34px]"
+              className="px-3.5 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 disabled:opacity-40 cursor-pointer min-h-[36px]"
             >
               Next Page
             </button>

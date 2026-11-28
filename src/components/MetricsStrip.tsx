@@ -69,10 +69,10 @@ export const MetricsStrip: React.FC<MetricsStripProps> = ({
   return (
     <section
       aria-label="Workspace summary metrics"
-      className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 bg-white border border-stone-200/80 rounded-2xl divide-y sm:divide-y-0 sm:divide-x divide-stone-200/80"
+      className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-stone-200/80 border border-stone-200/80 rounded-2xl overflow-hidden"
     >
       {metrics.map((m) => (
-        <div key={m.label} className="px-5 py-4">
+        <div key={m.label} className="bg-white px-5 py-4">
           <p className="text-xs font-medium text-stone-500">{m.label}</p>
           <p className={`text-2xl font-bold tracking-tight font-mono tabular-nums mt-1 ${m.tone}`}>
             {m.value}

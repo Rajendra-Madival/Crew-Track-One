@@ -138,7 +138,8 @@ export type SidebarTab =
   | 'urgent'
   | 'resources'
   | 'matches'
-  | 'team';
+  | 'team'
+  | 'changelog';
 
 export type ResourceCategory =
   | 'prep'

@@ -85,21 +85,21 @@ export const TeamRosterView: React.FC<TeamRosterViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section className="lg:col-span-5 bg-white border border-stone-200/80 rounded-2xl p-6 space-y-4">
           <div>
-            <h2 className="text-base font-semibold text-stone-900">Invite Teammates</h2>
-            <p className="text-sm text-stone-600 mt-1">
+            <h2 className="text-sm font-semibold text-stone-900">Invite Teammates</h2>
+            <p className="text-xs text-stone-500 mt-1">
               Share this invite code with teammates so they can sign in with Google and join{' '}
               <span className="font-medium text-stone-900">{team.name}</span>.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl font-mono text-sm font-semibold text-stone-900 tracking-wide">
+            <div className="flex-1 px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl font-mono text-sm font-semibold text-stone-900 tracking-wide min-h-[40px] flex items-center">
               {team.inviteCode}
             </div>
             <button
               type="button"
               onClick={handleCopyCode}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer shrink-0 min-h-[44px]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer shrink-0 min-h-[40px]"
             >
               {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
               {copied ? 'Copied' : 'Copy'}
@@ -120,8 +120,8 @@ export const TeamRosterView: React.FC<TeamRosterViewProps> = ({
         </section>
 
         <section className="lg:col-span-7 bg-white border border-stone-200/80 rounded-2xl p-6">
-          <h2 className="text-base font-semibold text-stone-900">Workspace Settings</h2>
-          <p className="text-sm text-stone-600 mt-1 mb-4">
+          <h2 className="text-sm font-semibold text-stone-900">Workspace Settings</h2>
+          <p className="text-xs text-stone-500 mt-1 mb-4">
             {isAdmin
               ? 'Update your shared team name or default fee currency.'
               : 'Only workspace admins can modify workspace settings.'}
@@ -136,7 +136,7 @@ export const TeamRosterView: React.FC<TeamRosterViewProps> = ({
                 maxLength={100}
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
-                className="w-full px-3 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 disabled:bg-stone-50 disabled:text-stone-500"
+                className="w-full px-3 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 disabled:bg-stone-50 disabled:text-stone-500 min-h-[40px]"
               />
             </div>
 
@@ -148,7 +148,7 @@ export const TeamRosterView: React.FC<TeamRosterViewProps> = ({
                 disabled={!isAdmin}
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                className="w-full px-3 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 disabled:bg-stone-50 disabled:text-stone-500"
+                className="w-full px-3 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 disabled:bg-stone-50 disabled:text-stone-500 min-h-[40px]"
               >
                 {Object.entries(CURRENCY_META).map(([code, meta]) => (
                   <option key={code} value={code}>
@@ -164,7 +164,7 @@ export const TeamRosterView: React.FC<TeamRosterViewProps> = ({
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="px-5 py-2 text-sm font-medium text-white bg-stone-900 rounded-full hover:bg-stone-800 disabled:opacity-60 transition-colors cursor-pointer min-h-[40px]"
+                  className="px-4 py-2 text-sm font-medium text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-60 transition-colors cursor-pointer min-h-[40px]"
                 >
                   {savingSettings ? 'Saving...' : 'Save Settings'}
                 </button>
@@ -177,7 +177,7 @@ export const TeamRosterView: React.FC<TeamRosterViewProps> = ({
       <section className="bg-white border border-stone-200/80 rounded-2xl overflow-hidden">
         <div className="px-6 py-4 border-b border-stone-200/80 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-stone-900">Team Members</h2>
+            <h2 className="text-sm font-semibold text-stone-900">Team Members</h2>
             <p className="text-xs text-stone-500 mt-0.5">
               {members.length} {members.length === 1 ? 'member' : 'members'} in this workspace
             </p>
@@ -205,7 +205,7 @@ export const TeamRosterView: React.FC<TeamRosterViewProps> = ({
 
                 return (
                   <tr key={m.uid} className="hover:bg-stone-50/70">
-                    <td className="py-3.5 px-6">
+                    <td className="py-3.5 px-6 align-top">
                       <div className="flex items-center gap-3">
                         {m.photoURL ? (
                           <img
@@ -234,7 +234,7 @@ export const TeamRosterView: React.FC<TeamRosterViewProps> = ({
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 min-w-[200px]">
+                    <td className="py-3.5 px-4 min-w-[200px] align-top">
                       {canEditSpecialty ? (
                         <DropdownWithCustom
                           compact
@@ -250,11 +250,11 @@ export const TeamRosterView: React.FC<TeamRosterViewProps> = ({
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs text-stone-700">
+                    <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs text-stone-700 align-top">
                       {assignedCount}
                     </td>
 
-                    <td className="py-3.5 px-6 text-right">
+                    <td className="py-3.5 px-6 text-right align-top">
                       {isAdmin && !isOwner ? (
                         <select
                           value={m.role}

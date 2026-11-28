@@ -274,7 +274,7 @@ export const OpportunityCalendar: React.FC<OpportunityCalendarProps> = ({
         {/* Calendar Header Toolbar */}
         <div className="px-5 py-4 border-b border-stone-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-base font-semibold text-stone-900 min-w-[155px]">
+            <h2 className="text-sm font-semibold text-stone-900 min-w-[140px]">
               {monthHeading}
             </h2>
 
@@ -325,10 +325,10 @@ export const OpportunityCalendar: React.FC<OpportunityCalendarProps> = ({
               type="button"
               onClick={() => setShowDeadlines((v) => !v)}
               aria-pressed={showDeadlines}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
                 showDeadlines
                   ? 'bg-stone-900 text-white border-stone-900'
-                  : 'bg-white text-stone-500 border-stone-200 hover:text-stone-900'
+                  : 'bg-white text-stone-600 border-stone-200 hover:text-stone-900'
               }`}
             >
               <span className="w-2 h-2 rounded-xs bg-[#F25C2A] inline-block" />
@@ -339,10 +339,10 @@ export const OpportunityCalendar: React.FC<OpportunityCalendarProps> = ({
               type="button"
               onClick={() => setShowEventDates((v) => !v)}
               aria-pressed={showEventDates}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
                 showEventDates
                   ? 'bg-stone-900 text-white border-stone-900'
-                  : 'bg-white text-stone-500 border-stone-200 hover:text-stone-900'
+                  : 'bg-white text-stone-600 border-stone-200 hover:text-stone-900'
               }`}
             >
               <span
@@ -412,7 +412,7 @@ export const OpportunityCalendar: React.FC<OpportunityCalendarProps> = ({
                   </span>
 
                   {cell.entries.length > 0 && (
-                    <span className="md:hidden text-[10px] font-mono tabular-nums font-semibold text-[#F25C2A]">
+                    <span className="md:hidden text-[11px] font-mono tabular-nums font-semibold text-[#c94418]">
                       {cell.entries.length}
                     </span>
                   )}
@@ -434,7 +434,7 @@ export const OpportunityCalendar: React.FC<OpportunityCalendarProps> = ({
                         title={`${entry.labelPrefix}: ${entry.opp.title}`}
                         className={`w-full text-left px-1.5 py-1 rounded-md text-[11px] leading-tight truncate transition-colors cursor-pointer ${
                           isDeadline
-                            ? 'bg-[#F25C2A]/12 text-[#b83b12] hover:bg-[#F25C2A]/20 font-medium'
+                            ? 'bg-[#F25C2A]/10 text-[#c94418] hover:bg-[#F25C2A]/20 font-medium'
                             : entry.opp.type === 'internship'
                               ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-medium'
                               : 'bg-stone-100 text-stone-800 hover:bg-stone-200 font-medium'
@@ -504,8 +504,8 @@ export const OpportunityCalendar: React.FC<OpportunityCalendarProps> = ({
                     className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-xl px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <p className="text-[11px] font-medium text-stone-500">
-                        <span className={isDeadline ? 'text-[#F25C2A] font-semibold' : 'text-stone-700 font-semibold'}>
+                      <p className="text-xs font-medium text-stone-500">
+                        <span className={isDeadline ? 'text-[#c94418] font-semibold' : 'text-stone-700 font-semibold'}>
                           {entry.labelPrefix}
                         </span>
                         <span aria-hidden="true"> · </span>
@@ -556,7 +556,7 @@ export const OpportunityCalendar: React.FC<OpportunityCalendarProps> = ({
                 className="text-left bg-stone-50 hover:bg-stone-100 rounded-xl px-3.5 py-2.5 transition-colors cursor-pointer"
               >
                 <p className="text-xs font-semibold text-stone-900 truncate">{opp.title}</p>
-                <p className="text-[11px] text-stone-500 truncate mt-0.5">
+                <p className="text-xs text-stone-500 truncate mt-0.5">
                   {opp.organizer || 'Organizer TBD'} · Add last date or event dates
                 </p>
               </button>

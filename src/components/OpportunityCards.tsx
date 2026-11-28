@@ -1,5 +1,6 @@
 import React from 'react';
-import { ExternalLink } from 'lucide-react';
+import { CalendarPlus, ExternalLink } from 'lucide-react';
+import { downloadOpportunityIcs, getCalendarTargets } from '../lib/calendarExport';
 import {
   calculateFeeSummary,
   formatEventWindow,
@@ -41,18 +42,30 @@ export const OpportunityCards: React.FC<OpportunityCardsProps> = ({
                 <p className="text-xs font-medium text-stone-500 capitalize">
                   {[opp.type, STATUS_LABELS[opp.status], opp.mode].join(' · ')}
                 </p>
-                {opp.officialUrl && (
-                  <a
-                    href={opp.officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={`Open ${opp.title} link`}
-                    className="text-stone-400 hover:text-stone-900 transition-colors shrink-0"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                )}
+                <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  {getCalendarTargets(opp).hasAnyDate && (
+                    <button
+                      type="button"
+                      onClick={() => downloadOpportunityIcs(opp, 'all')}
+                      title="Export deadline & dates (.ics)"
+                      aria-label={`Export ${opp.title} to calendar`}
+                      className="p-1 text-stone-500 hover:text-[#F25C2A] rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                    >
+                      <CalendarPlus className="w-4 h-4" />
+                    </button>
+                  )}
+                  {opp.officialUrl && (
+                    <a
+                      href={opp.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${opp.title} link`}
+                      className="p-1 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
               </div>
 
               <h3 className="text-base font-semibold text-stone-900 mt-1.5 line-clamp-2">
@@ -108,7 +121,7 @@ export const OpportunityCards: React.FC<OpportunityCardsProps> = ({
                   ? opp.participants.map((p) => `${p.name.split(' ')[0]} (${p.role})`).join(', ')
                   : 'No teammates assigned'}
               </span>
-              <span className="font-mono tabular-nums text-stone-400 shrink-0">
+              <span className="font-mono tabular-nums text-stone-500 shrink-0">
                 {opp.teamSizeMin === opp.teamSizeMax
                   ? `${opp.teamSizeMax}p`
                   : `${opp.teamSizeMin}–${opp.teamSizeMax}p`}

@@ -104,7 +104,7 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
         >
           <ArrowUpDown className={`w-3.5 h-3.5 ${quickSort ? 'text-[#F25C2A]' : 'text-stone-500'}`} />
           <span>Quick Sort</span>
-          <span className={`font-mono text-[11px] ${quickSort ? 'text-stone-300' : 'text-stone-400'}`}>
+          <span className={`font-mono text-xs ${quickSort ? 'text-stone-300' : 'text-stone-500'}`}>
             {quickSort ? 'On' : 'Off'}
           </span>
         </button>
@@ -197,7 +197,7 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
 
                   <td className="py-3.5 px-3 max-w-[220px]">
                     {opp.participants.length === 0 ? (
-                      <span className="text-xs text-stone-400">Unassigned</span>
+                      <span className="text-xs text-stone-500">Unassigned</span>
                     ) : (
                       <div className="space-y-0.5">
                         <p className="text-xs font-medium text-stone-800 truncate">
@@ -281,7 +281,7 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
           const feeSummary = calculateFeeSummary(opp);
           const isArchived = opp.status === 'archived';
           const deadlineTone = isArchived
-            ? 'text-stone-400'
+            ? 'text-stone-500'
             : deadline.urgency === 'overdue' || deadline.urgency === 'critical'
               ? 'text-red-600 font-semibold'
               : deadline.urgency === 'soon'
@@ -311,13 +311,58 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
                 <ChevronRight className="w-4 h-4 text-stone-400 shrink-0 mt-1" />
               </div>
 
-              <div className="flex items-center justify-between gap-3 text-xs pt-1">
+              <div className="flex items-center justify-between gap-3 text-xs pt-0.5">
                 <span className={`font-mono tabular-nums ${deadlineTone}`}>
                   {deadline.label} · {deadline.formattedDate}
                 </span>
                 <span className="font-mono tabular-nums font-semibold text-stone-900">
                   {opp.isFree ? 'Free' : formatMoney(feeSummary.totalTeamFee, opp.currency)}
                 </span>
+              </div>
+
+              <div
+                className="flex items-center justify-between gap-2 pt-2 border-t border-stone-100"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <select
+                  aria-label={`Stage for ${opp.title}`}
+                  value={opp.status}
+                  onChange={(e) =>
+                    onStatusChange(opp.id, e.target.value as OpportunityStatus)
+                  }
+                  className="text-xs font-medium text-stone-800 bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 min-h-[34px] focus:outline-none focus:ring-2 focus:ring-stone-900"
+                >
+                  {Object.entries(STATUS_LABELS).map(([val, label]) => (
+                    <option key={val} value={val}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="inline-flex items-center gap-1">
+                  {getCalendarTargets(opp).hasAnyDate && (
+                    <button
+                      type="button"
+                      onClick={() => downloadOpportunityIcs(opp, 'all')}
+                      title="Export deadline & dates (.ics)"
+                      aria-label={`Export ${opp.title} to calendar`}
+                      className="inline-flex items-center justify-center p-2 text-stone-500 hover:text-[#F25C2A] rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                    >
+                      <CalendarPlus className="w-4 h-4" />
+                    </button>
+                  )}
+                  {opp.officialUrl && (
+                    <a
+                      href={opp.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${opp.title} link`}
+                      className="inline-flex items-center justify-center p-2 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           );

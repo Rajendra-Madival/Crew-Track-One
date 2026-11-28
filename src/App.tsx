@@ -6,14 +6,16 @@ import {
   CalendarDays,
   Coins,
   Download,
+  FolderGit2,
   Home,
   LayoutGrid,
   List,
+  LogOut,
   Menu,
   Plus,
+  PlusCircle,
   Search,
   Sparkles,
-  Users,
 } from 'lucide-react';
 import { AuthGate } from './components/AuthGate';
 import { BrandLogo } from './components/BrandLogo';
@@ -877,16 +879,16 @@ function WorkspaceApp() {
 
   return (
     <div className="min-h-screen bg-[#F5F5F4] flex flex-col">
-      {/* Calm Minimal Top Navigation Bar */}
+      {/* Unified Top Navigation Bar */}
       <header className="sticky top-0 z-20 bg-[#F5F5F4]/95 backdrop-blur-md border-b border-stone-200/70 px-4 sm:px-6 py-3">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-6">
-          {/* Zone 1: Brand Wordmark */}
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          {/* Zone 1: Brand Wordmark + Mobile/Tablet Drawer Trigger */}
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-700 bg-white border border-stone-200 rounded-full cursor-pointer"
+              className="lg:hidden min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -903,10 +905,10 @@ function WorkspaceApp() {
             </a>
           </div>
 
-          {/* Zone 2: Centered Minimal Pill Navigation */}
+          {/* Zone 2: Primary Desktop Navigation */}
           <nav
             aria-label="Primary sections"
-            className="hidden md:flex items-center gap-1 p-1 bg-white border border-stone-200/80 rounded-full"
+            className="hidden lg:flex items-center gap-1 p-1 bg-white border border-stone-200/80 rounded-xl"
           >
             {topTabs.map((tab) => {
               const isActive =
@@ -920,10 +922,10 @@ function WorkspaceApp() {
                     e.preventDefault();
                     setActiveTab(tab.id);
                   }}
-                  className={`px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[32px] inline-flex items-center ${
                     isActive
                       ? 'bg-stone-900 text-white'
-                      : 'text-stone-600 hover:text-stone-900'
+                      : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
                   }`}
                 >
                   {tab.label}
@@ -932,8 +934,8 @@ function WorkspaceApp() {
             })}
           </nav>
 
-          {/* Zone 3: AI Skill Match + Alerts + Team/User */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Zone 3: AI Skill Match + Alerts + Workspace Actions */}
+          <div className="flex items-center gap-2 shrink-0">
             <a
               href={TAB_TO_PATH.matches}
               onClick={(e) => {
@@ -942,10 +944,10 @@ function WorkspaceApp() {
                 setActiveTab('matches');
               }}
               title="Find skill-matched hackathons and internships"
-              className={`hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3 text-xs font-medium rounded-full border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-medium rounded-xl border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'matches'
                   ? 'bg-stone-900 text-white border-stone-900'
-                  : 'bg-white text-stone-700 border-stone-200/80 hover:bg-stone-100'
+                  : 'bg-white text-stone-700 border-stone-200/80 hover:bg-stone-50 hover:text-stone-900'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-[#F25C2A]" />
@@ -956,11 +958,11 @@ function WorkspaceApp() {
               type="button"
               onClick={() => setNotifOpen(true)}
               aria-label={`Open notifications (${unreadNotifCount} unread)`}
-              className="relative min-h-[40px] min-w-[40px] px-2.5 inline-flex items-center justify-center gap-1 text-stone-700 bg-white border border-stone-200/80 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
+              className="relative min-h-[40px] min-w-[40px] px-2.5 inline-flex items-center justify-center gap-1 text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer"
             >
               <Bell className="w-4 h-4" />
               {unreadNotifCount > 0 && (
-                <span className="text-[11px] font-mono tabular-nums font-semibold text-[#F25C2A]">
+                <span className="text-xs font-mono tabular-nums font-semibold text-[#F25C2A]">
                   {unreadNotifCount}
                 </span>
               )}
@@ -971,7 +973,7 @@ function WorkspaceApp() {
                 aria-label="Switch active team"
                 value={activeTeam.id}
                 onChange={(e) => handleSwitchTeam(e.target.value)}
-                className="hidden sm:block text-xs font-medium text-stone-800 bg-white border border-stone-200/80 rounded-full px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-stone-900 max-w-[160px]"
+                className="hidden sm:block text-xs font-medium text-stone-800 bg-white border border-stone-200/80 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stone-900 max-w-[155px] min-h-[40px]"
               >
                 {teams.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -983,17 +985,17 @@ function WorkspaceApp() {
               <button
                 type="button"
                 onClick={() => setActiveTab('team')}
-                className="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1 bg-white border border-stone-200/80 rounded-full hover:bg-stone-50 transition-colors cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
               >
                 {user.photoURL ? (
                   <img
                     src={user.photoURL}
                     alt={user.displayName || 'User'}
                     referrerPolicy="no-referrer"
-                    className="w-7 h-7 rounded-full object-cover"
+                    className="w-6 h-6 rounded-lg object-cover"
                   />
                 ) : (
-                  <span className="w-7 h-7 rounded-full bg-stone-200 text-stone-700 text-xs font-semibold flex items-center justify-center">
+                  <span className="w-6 h-6 rounded-lg bg-stone-200 text-stone-700 text-xs font-semibold flex items-center justify-center">
                     {(user.displayName || 'U').slice(0, 1).toUpperCase()}
                   </span>
                 )}
@@ -1002,6 +1004,26 @@ function WorkspaceApp() {
                 </span>
               </button>
             )}
+
+            <button
+              type="button"
+              title="Create or join another team"
+              aria-label="Create or join another team"
+              onClick={() => setTeamSwitchOpen(true)}
+              className="hidden lg:inline-flex min-h-[40px] min-w-[40px] items-center justify-center text-stone-600 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 hover:text-stone-900 transition-colors cursor-pointer"
+            >
+              <PlusCircle className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              title="Sign out"
+              aria-label="Sign out"
+              onClick={() => signOut(auth)}
+              className="hidden lg:inline-flex min-h-[40px] min-w-[40px] items-center justify-center text-stone-600 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 hover:text-stone-900 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </header>
@@ -1108,13 +1130,24 @@ function WorkspaceApp() {
             />
           ) : activeTab === 'team' ? (
             <div className="space-y-6">
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-stone-900">
-                  Team &amp; Roster
-                </h1>
-                <p className="text-sm text-stone-500 mt-0.5">
-                  Manage members, specialties, and workspace invite codes.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight text-stone-900">
+                    Team &amp; Roster
+                  </h1>
+                  <p className="text-sm text-stone-500 mt-0.5">
+                    Manage members, specialties, and workspace invite codes.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setTeamSwitchOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
+                >
+                  <PlusCircle className="w-4 h-4 text-stone-600" />
+                  Create or Join Team
+                </button>
               </div>
               <TeamRosterView
                 team={activeTeam}
@@ -1132,7 +1165,7 @@ function WorkspaceApp() {
               />
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight text-stone-900">
@@ -1153,7 +1186,7 @@ function WorkspaceApp() {
                   <button
                     type="button"
                     onClick={() => setImportModalOpen(true)}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
                   >
                     <Download className="w-4 h-4 text-stone-600" />
                     Import Unstop / Devpost
@@ -1166,11 +1199,54 @@ function WorkspaceApp() {
                       setDraftOpp(null);
                       setModalOpen(true);
                     }}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
                   >
                     <Plus className="w-4 h-4" />
                     Add Opportunity
                   </button>
+                </div>
+              </div>
+
+              {/* Opportunity Scope Quick Switcher */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div
+                  role="tablist"
+                  aria-label="Opportunity scope"
+                  className="inline-flex items-center gap-1 p-1 bg-white border border-stone-200/80 rounded-xl overflow-x-auto max-w-full"
+                >
+                  {(
+                    [
+                      { id: 'overview', label: 'All Joined', count: sidebarCounts.all },
+                      { id: 'hackathons', label: 'Hackathons', count: sidebarCounts.hackathons },
+                      { id: 'internships', label: 'Internships', count: sidebarCounts.internships },
+                      { id: 'urgent', label: 'Urgent', count: sidebarCounts.urgent },
+                    ] as Array<{ id: SidebarTab; label: string; count: number }>
+                  ).map((scope) => {
+                    const active = activeTab === scope.id;
+                    return (
+                      <button
+                        key={scope.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setActiveTab(scope.id)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          active
+                            ? 'bg-stone-900 text-white'
+                            : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
+                        }`}
+                      >
+                        <span>{scope.label}</span>
+                        <span
+                          className={`font-mono tabular-nums ${
+                            active ? 'text-stone-300' : 'text-stone-500'
+                          }`}
+                        >
+                          {scope.count}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1259,7 +1335,7 @@ function WorkspaceApp() {
                   </select>
                 </div>
 
-                <div className="inline-flex items-center p-1 bg-stone-200/70 rounded-xl self-start xl:self-auto shrink-0">
+                <div className="inline-flex items-center p-1 bg-stone-100 border border-stone-200/70 rounded-xl self-start xl:self-auto shrink-0">
                   <button
                     type="button"
                     onClick={() => setViewMode('table')}
@@ -1332,7 +1408,7 @@ function WorkspaceApp() {
                         setDraftOpp(null);
                         setModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer min-h-[44px]"
+                      className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer min-h-[40px]"
                     >
                       <Plus className="w-4 h-4" />
                       Add Opportunity
@@ -1341,7 +1417,7 @@ function WorkspaceApp() {
                     <button
                       type="button"
                       onClick={() => setImportModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer min-h-[44px]"
+                      className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
                     >
                       <Download className="w-4 h-4 text-stone-600" />
                       Import Unstop / Devpost
@@ -1352,7 +1428,7 @@ function WorkspaceApp() {
                         type="button"
                         disabled={seeding}
                         onClick={handleSeedSamples}
-                        className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 disabled:opacity-60 transition-colors cursor-pointer min-h-[44px]"
+                        className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 disabled:opacity-60 transition-colors cursor-pointer min-h-[40px]"
                       >
                         <Sparkles className="w-4 h-4 text-[#F25C2A]" />
                         {seeding ? 'Adding examples...' : 'Load 3 Starter Examples'}
@@ -1385,7 +1461,7 @@ function WorkspaceApp() {
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 grid grid-cols-5 h-14"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 grid grid-cols-5 h-15"
       >
         <a
           href={TAB_TO_PATH.dashboard}
@@ -1398,7 +1474,7 @@ function WorkspaceApp() {
             activeTab === 'dashboard' ? 'text-[#F25C2A]' : 'text-stone-600'
           }`}
         >
-          <Home className="w-5 h-5" />
+          <Home className="w-4 h-4" />
           <span>Home</span>
         </a>
 
@@ -1413,8 +1489,23 @@ function WorkspaceApp() {
             isEventsTab ? 'text-[#F25C2A]' : 'text-stone-600'
           }`}
         >
-          <LayoutGrid className="w-5 h-5" />
+          <LayoutGrid className="w-4 h-4" />
           <span>Events</span>
+        </a>
+
+        <a
+          href={TAB_TO_PATH.matches}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            setActiveTab('matches');
+          }}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+            activeTab === 'matches' ? 'text-[#F25C2A]' : 'text-stone-600'
+          }`}
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>Match</span>
         </a>
 
         <a
@@ -1428,34 +1519,23 @@ function WorkspaceApp() {
             activeTab === 'payments' ? 'text-[#F25C2A]' : 'text-stone-600'
           }`}
         >
-          <Coins className="w-5 h-5" />
+          <Coins className="w-4 h-4" />
           <span>Payments</span>
         </a>
 
-        <button
-          type="button"
-          onClick={() => setNotifOpen(true)}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            notifOpen ? 'text-[#F25C2A]' : 'text-stone-600'
-          }`}
-        >
-          <Bell className="w-5 h-5" />
-          <span>Alerts{unreadNotifCount > 0 ? ` (${unreadNotifCount})` : ''}</span>
-        </button>
-
         <a
-          href={TAB_TO_PATH.team}
+          href={TAB_TO_PATH.resources}
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
-            setActiveTab('team');
+            setActiveTab('resources');
           }}
           className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            activeTab === 'team' ? 'text-[#F25C2A]' : 'text-stone-600'
+            activeTab === 'resources' ? 'text-[#F25C2A]' : 'text-stone-600'
           }`}
         >
-          <Users className="w-5 h-5" />
-          <span>Team</span>
+          <FolderGit2 className="w-4 h-4" />
+          <span>Resources</span>
         </a>
       </nav>
 

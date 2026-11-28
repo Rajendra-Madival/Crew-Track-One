@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
@@ -12,6 +13,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { ChangeLogModal } from './ChangeLogModal';
 
 interface LandingPageProps {
   signingIn: boolean;
@@ -72,6 +74,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [previewTab, setPreviewTab] = useState<PreviewViewTab>('table');
   const [previewCurrency, setPreviewCurrency] = useState<PreviewCurrency>('INR');
   const [previewStack, setPreviewStack] = useState<PreviewStack>('fullstack');
+  const [isDocsOpen, setIsDocsOpen] = useState(false);
+  const [logoFlown, setLogoFlown] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return sessionStorage.getItem('crewtrack_logo_flown') === 'true';
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setLogoFlown(true);
+      return;
+    }
+    if (!logoFlown) {
+      const timer = setTimeout(() => {
+        setLogoFlown(true);
+        sessionStorage.setItem('crewtrack_logo_flown', 'true');
+      }, 950);
+      return () => clearTimeout(timer);
+    }
+  }, [logoFlown]);
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -145,6 +166,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             >
               Team Ledger
             </a>
+            <button
+              type="button"
+              onClick={() => setIsDocsOpen(true)}
+              className="hover:text-stone-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 bg-transparent border-none cursor-pointer p-0 text-sm font-medium text-stone-600"
+            >
+              ChangeLog &amp; Docs
+            </button>
           </nav>
 
           <div className="shrink-0">
@@ -186,7 +214,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Top-Left Vignette: Pinned Quick Note + Checkmark Tile */}
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute top-9 left-9 xl:top-11 xl:left-12 w-56 -rotate-6 select-none pointer-events-none"
+            className="hidden xl:block absolute top-10 left-10 w-56 -rotate-6 select-none pointer-events-none"
           >
             <div className="relative bg-[#FEF3C7] border border-amber-200/90 rounded-sm p-4 shadow-md">
               <span className="w-3 h-3 rounded-full bg-[#F25C2A] border-2 border-white shadow-xs absolute -top-1.5 left-1/2 -translate-x-1/2" />
@@ -205,18 +233,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Top-Right Vignette: Clock Tile + Deadlines Card */}
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute top-9 right-9 xl:top-11 xl:right-12 w-60 rotate-6 select-none pointer-events-none"
+            className="hidden xl:block absolute top-10 right-10 w-60 rotate-6 select-none pointer-events-none"
           >
             <div className="relative bg-white border border-stone-200/90 rounded-2xl p-4 shadow-md">
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-semibold text-stone-900">Deadlines</span>
-                <span className="text-[11px] font-mono text-[#F25C2A] font-medium">2d left</span>
+                <span className="text-xs font-mono text-[#F25C2A] font-medium">2d left</span>
               </div>
               <div className="rounded-xl bg-stone-50 p-3 space-y-1.5">
                 <p className="text-xs font-semibold text-stone-900">Round 1 Pitch Due</p>
-                <p className="text-[11px] text-stone-500">Demo video &amp; repo link</p>
-                <div className="pt-1 flex items-center justify-between text-[11px] font-mono tabular-nums">
-                  <span className="text-stone-400">Closes</span>
+                <p className="text-xs text-stone-500">Demo video &amp; repo link</p>
+                <div className="pt-1 flex items-center justify-between text-xs font-mono tabular-nums">
+                  <span className="text-stone-500">Closes</span>
                   <span className="text-[#F25C2A] font-semibold">18:00 - 23:59</span>
                 </div>
               </div>
@@ -250,19 +278,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Bottom-Left Vignette: Active Opportunities Pipeline Card */}
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute -bottom-3 left-9 xl:left-12 w-64 -rotate-3 select-none pointer-events-none"
+            className="hidden xl:block absolute bottom-6 left-10 w-60 -rotate-3 select-none pointer-events-none"
           >
             <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-md space-y-3">
               <p className="text-xs font-semibold text-stone-900">Active Opportunities</p>
               <div className="rounded-xl bg-stone-50 p-2.5 space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="inline-flex items-center gap-2 font-medium text-stone-800 truncate">
-                    <span className="w-4 h-4 rounded-xs bg-[#F25C2A] text-white text-[10px] font-mono font-bold flex items-center justify-center shrink-0">
+                    <span className="w-4 h-4 rounded-xs bg-[#F25C2A] text-white text-[11px] font-mono font-bold flex items-center justify-center shrink-0">
                       1
                     </span>
                     <span className="truncate">BuildWithAI Sprint</span>
                   </span>
-                  <span className="text-[11px] font-mono tabular-nums text-stone-500">80%</span>
+                  <span className="text-xs font-mono tabular-nums text-stone-500">80%</span>
                 </div>
                 <div className="h-1.5 w-full bg-stone-200 rounded-full overflow-hidden">
                   <div className="h-full w-4/5 bg-[#F25C2A] rounded-full" />
@@ -271,12 +299,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="rounded-xl bg-stone-50 p-2.5 space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="inline-flex items-center gap-2 font-medium text-stone-800 truncate">
-                    <span className="w-4 h-4 rounded-xs bg-emerald-600 text-white text-[10px] font-mono font-bold flex items-center justify-center shrink-0">
+                    <span className="w-4 h-4 rounded-xs bg-emerald-600 text-white text-[11px] font-mono font-bold flex items-center justify-center shrink-0">
                       2
                     </span>
                     <span className="truncate">Systems SWE Intern</span>
                   </span>
-                  <span className="text-[11px] font-mono tabular-nums text-emerald-700">100%</span>
+                  <span className="text-xs font-mono tabular-nums text-emerald-700">100%</span>
                 </div>
                 <div className="h-1.5 w-full bg-stone-200 rounded-full overflow-hidden">
                   <div className="h-full w-full bg-emerald-600 rounded-full" />
@@ -288,7 +316,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Bottom-Right Vignette: Platforms & Feeds Card */}
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute -bottom-3 right-9 xl:right-12 w-64 rotate-3 select-none pointer-events-none"
+            className="hidden xl:block absolute bottom-6 right-10 w-60 rotate-3 select-none pointer-events-none"
           >
             <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-md space-y-3">
               <p className="text-xs font-semibold text-stone-900">Platforms &amp; Feeds</p>
@@ -315,82 +343,139 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
+          {/* Flying Logo Animation Overlay (Plays once on initial load) */}
+          {!logoFlown && (
+            <motion.div
+              initial={{
+                position: 'fixed',
+                top: '24px',
+                left: '36px',
+                width: '32px',
+                height: '32px',
+                borderRadius: '12px',
+                scale: 0.85,
+                rotate: -12,
+                zIndex: 60,
+                opacity: 1,
+              }}
+              animate={{
+                top: '215px',
+                left: 'calc(50% - 32px)',
+                width: '64px',
+                height: '64px',
+                borderRadius: '16px',
+                scale: 1,
+                rotate: 0,
+                opacity: [1, 1, 1, 0.95],
+              }}
+              transition={{
+                duration: 0.85,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="relative overflow-hidden bg-white border border-stone-200/80 shadow-xl pointer-events-none flex items-center justify-center"
+            >
+              <img
+                src="/assets/aistudio/CrewTrack_One_Brand_Presentation_6c20d651.png"
+                alt="CrewTrack One"
+                referrerPolicy="no-referrer"
+                className="w-[471%] h-[314%] max-w-none absolute -left-[351%] -top-[98.5%] select-none pointer-events-none"
+              />
+            </motion.div>
+          )}
+
           {/* Center Hero Focal Stack */}
           <div className="relative z-10 max-w-xl mx-auto text-center space-y-6">
             <div className="flex justify-center">
-              <BrandLogo
-                variant="icon"
-                size="xl"
-                className="drop-shadow-md transition-transform duration-200 hover:scale-[1.03]"
-              />
+              {logoFlown ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <BrandLogo
+                    variant="icon"
+                    size="xl"
+                    className="drop-shadow-md transition-transform duration-200 hover:scale-[1.03]"
+                  />
+                </motion.div>
+              ) : (
+                <div className="w-16 h-16 rounded-2xl opacity-0" />
+              )}
             </div>
 
-            <h1
-              id="hero-heading"
-              className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] text-balance"
+            <motion.div
+              initial={logoFlown ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: logoFlown ? 0 : 0.65, duration: 0.6, ease: 'easeOut' }}
+              className="space-y-6"
             >
-              <span className="block text-stone-900">Think, plan, and track</span>
-              <span className="block text-stone-400">all in one place</span>
-            </h1>
-
-            <p className="text-base sm:text-lg text-stone-600 max-w-md mx-auto leading-relaxed">
-              Track. Participate. Grow. Manage team hackathons, internships, fee splits, and meeting
-              notes inside one calm workspace.
-            </p>
-
-            {intendedPath && !isAuthenticated && (
-              <p className="text-xs font-medium text-[#F25C2A]">
-                Sign in with Google to continue to <span className="font-mono">{intendedPath}</span>
-              </p>
-            )}
-
-            <div className="pt-1 flex flex-col items-center gap-3">
-              <div className="flex flex-wrap items-center justify-center gap-4">
-                <button
-                  type="button"
-                  onClick={handlePrimaryAction}
-                  disabled={signingIn}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm font-semibold text-white bg-[#F25C2A] hover:bg-[#e05222] rounded-xl shadow-sm disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[46px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
-                >
-                  {!isAuthenticated && (
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        fill="currentColor"
-                        d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"
-                      />
-                    </svg>
-                  )}
-                  {isAuthenticated
-                    ? 'Go to Dashboard'
-                    : signingIn
-                      ? 'Connecting Google Account...'
-                      : 'Continue with Google'}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <a
-                  href="/features"
-                  onClick={(e) => handleLinkClick(e, '/features', 'features')}
-                  className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  See how it works
-                  <ArrowDown className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              <p className="text-xs text-stone-500">
-                Real-time Firestore sync · Invite teammates with one code
-              </p>
-            </div>
-
-            {authError && (
-              <div
-                role="alert"
-                className="max-w-md mx-auto p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700"
+              <h1
+                id="hero-heading"
+                className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] text-balance"
               >
-                {authError}
+                <span className="block text-stone-900">Think, plan, and track</span>
+                <span className="block text-stone-400">all in one place</span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-stone-600 max-w-md mx-auto leading-relaxed">
+                Track. Participate. Grow. Manage team hackathons, internships, fee splits, and meeting
+                notes inside one calm workspace.
+              </p>
+
+              {intendedPath && !isAuthenticated && (
+                <p className="text-xs font-medium text-[#F25C2A]">
+                  Sign in with Google to continue to <span className="font-mono">{intendedPath}</span>
+                </p>
+              )}
+
+              <div className="pt-1 flex flex-col items-center gap-3">
+                <div className="flex flex-wrap items-center justify-center gap-4">
+                  <button
+                    type="button"
+                    onClick={handlePrimaryAction}
+                    disabled={signingIn}
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm font-semibold text-white bg-[#F25C2A] hover:bg-[#e05222] rounded-xl shadow-sm disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[46px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
+                  >
+                    {!isAuthenticated && (
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          fill="currentColor"
+                          d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"
+                        />
+                      </svg>
+                    )}
+                    {isAuthenticated
+                      ? 'Go to Dashboard'
+                      : signingIn
+                        ? 'Connecting Google Account...'
+                        : 'Continue with Google'}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  <a
+                    href="/features"
+                    onClick={(e) => handleLinkClick(e, '/features', 'features')}
+                    className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                  >
+                    See how it works
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                <p className="text-xs text-stone-500">
+                  Real-time Firestore sync · Invite teammates with one code
+                </p>
               </div>
-            )}
+
+              {authError && (
+                <div
+                  role="alert"
+                  className="max-w-md mx-auto p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700"
+                >
+                  {authError}
+                </div>
+              )}
+            </motion.div>
           </div>
         </section>
 
@@ -419,7 +504,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <div
                     role="tablist"
                     aria-label="Preview scheduling views"
-                    className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-lg"
+                    className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-xl"
                   >
                     {(
                       [
@@ -434,7 +519,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         role="tab"
                         aria-selected={previewTab === tab.id}
                         onClick={() => setPreviewTab(tab.id)}
-                        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                        className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                           previewTab === tab.id
                             ? 'bg-white text-stone-900 shadow-xs'
                             : 'text-stone-600 hover:text-stone-900'
@@ -546,7 +631,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <div
                     role="tablist"
                     aria-label="Preview fee split currency"
-                    className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-lg"
+                    className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-xl"
                   >
                     {(['INR', 'USD', 'EUR'] as PreviewCurrency[]).map((cur) => (
                       <button
@@ -555,7 +640,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         role="tab"
                         aria-selected={previewCurrency === cur}
                         onClick={() => setPreviewCurrency(cur)}
-                        className={`px-2 py-0.5 text-[11px] font-mono font-medium rounded-md transition-colors cursor-pointer ${
+                        className={`px-2.5 py-1 text-xs font-mono font-medium rounded-lg transition-colors cursor-pointer ${
                           previewCurrency === cur
                             ? 'bg-white text-stone-900 shadow-xs'
                             : 'text-stone-600 hover:text-stone-900'
@@ -614,7 +699,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <div
                     role="tablist"
                     aria-label="Preview skill stacks"
-                    className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-lg"
+                    className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-xl"
                   >
                     {(
                       [
@@ -629,7 +714,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         role="tab"
                         aria-selected={previewStack === s.id}
                         onClick={() => setPreviewStack(s.id)}
-                        className={`px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
+                        className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                           previewStack === s.id
                             ? 'bg-white text-stone-900 shadow-xs'
                             : 'text-stone-600 hover:text-stone-900'
@@ -694,17 +779,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-[#FEF3C7]/65 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="rounded-xl bg-stone-50/90 border border-stone-200/70 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="space-y-0.5">
                     <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-900">
                       <Pin className="w-3.5 h-3.5 text-[#F25C2A]" />
                       Sprint Sync Minutes
                     </p>
-                    <p className="text-xs text-stone-700">
+                    <p className="text-xs text-stone-600">
                       Aarav owns API integration · Diya records 3-min demo before 8 PM
                     </p>
                   </div>
-                  <span className="text-[11px] font-mono text-stone-500 shrink-0">Pinned</span>
+                  <span className="text-xs font-mono text-stone-500 shrink-0">Pinned</span>
                 </div>
               </div>
 
@@ -777,7 +862,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           }}
         >
           <div className="flex items-start gap-4 max-w-xl">
-            <BrandLogo variant="icon" size="lg" className="hidden sm:inline-flex shrink-0 mt-0.5" />
+            <BrandLogo variant="icon" size="lg" darkSurface className="hidden sm:inline-flex shrink-0 mt-0.5" />
             <div className="space-y-2">
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-balance">
                 Ready to run your team&apos;s season in CrewTrack One?
@@ -802,10 +887,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <ArrowRight className="w-4 h-4" />
           </button>
         </section>
+
+        {/* Section 4: Minimal Documentation & ChangeLog Modal Trigger */}
+        <section id="docs" className="bg-white border border-stone-200/80 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-xl">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#c94418] bg-[#F25C2A]/10 px-3 py-1 rounded-full">
+              <Sparkles className="w-3.5 h-3.5" />
+              Documentation &amp; Release History
+            </span>
+            <h2 className="text-xl font-bold tracking-tight text-stone-900">
+              Interactive Page-Flip Docs &amp; ChangeLog (From Day 1 Plan)
+            </h2>
+            <p className="text-sm text-stone-600 leading-relaxed">
+              Keep the landing page clean. Open our interactive Kokonut UI page-flip reader and complete chronological release log in a dedicated view.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsDocsOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-stone-900 hover:bg-stone-800 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
+          >
+            Open Docs &amp; ChangeLog
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </section>
+
+        {/* ChangeLog & Page-Flip Modal */}
+        <ChangeLogModal isOpen={isDocsOpen} onClose={() => setIsDocsOpen(false)} />
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-stone-200/80 mt-10">
+      <footer className="border-t border-stone-200/80 mt-16">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
           <div className="flex items-center gap-3">
             <BrandLogo size="sm" />
@@ -836,6 +949,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="hover:text-stone-900 transition-colors"
             >
               Skill Match
+            </a>
+            <a
+              href="/#docs"
+              onClick={(e) => handleLinkClick(e, '/', 'docs')}
+              className="hover:text-stone-900 transition-colors"
+            >
+              Docs &amp; ChangeLog
             </a>
             <button
               type="button"

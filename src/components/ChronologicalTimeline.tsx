@@ -199,7 +199,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
         aria-label="Chronological opportunity timeline"
         className="bg-white border border-stone-200/80 rounded-2xl overflow-hidden"
       >
-        {/* Header & Kokonut SmoothTab Controls */}
+        {/* Header & Segmented Controls */}
         <div className="px-5 py-4 border-b border-stone-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div>
             <div className="flex items-center gap-2">
@@ -207,7 +207,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
               <h2 className="text-sm font-semibold text-stone-900">
                 Chronological Timeline
               </h2>
-              <span className="text-xs font-mono tabular-nums text-stone-400">
+              <span className="text-xs font-mono tabular-nums text-stone-500">
                 · {visibleLanes.length} scheduled
               </span>
             </div>
@@ -217,7 +217,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Kokonut SmoothTab: Category */}
+            {/* Category Filter */}
             <div
               role="tablist"
               aria-label="Timeline category filter"
@@ -246,7 +246,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                   >
                     {isActive && (
                       <motion.span
-                        layoutId="kokonut-timeline-type-pill"
+                        layoutId="timeline-type-pill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                         className="absolute inset-0 bg-white rounded-lg shadow-xs -z-10"
                       />
@@ -257,7 +257,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
               })}
             </div>
 
-            {/* Kokonut SmoothTab: Time Horizon */}
+            {/* Time Horizon Filter */}
             <div
               role="tablist"
               aria-label="Timeline date horizon"
@@ -286,7 +286,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                   >
                     {isActive && (
                       <motion.span
-                        layoutId="kokonut-timeline-range-pill"
+                        layoutId="timeline-range-pill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                         className="absolute inset-0 bg-white rounded-lg shadow-xs -z-10"
                       />
@@ -315,7 +315,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
               <button
                 type="button"
                 onClick={onOpenAddModal}
-                className="mt-4 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer"
+                className="mt-4 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer min-h-[38px]"
               >
                 Add Opportunity
               </button>
@@ -323,7 +323,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
               <button
                 type="button"
                 onClick={() => setRangeWindow('all')}
-                className="mt-4 px-4 py-2 text-xs font-medium text-stone-700 bg-stone-100 rounded-full hover:bg-stone-200 transition-colors cursor-pointer"
+                className="mt-4 px-4 py-2 text-xs font-medium text-stone-700 bg-stone-100 rounded-xl hover:bg-stone-200 transition-colors cursor-pointer min-h-[38px]"
               >
                 Show All Dates
               </button>
@@ -332,7 +332,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
         ) : (
           <>
             {/* Legend Bar */}
-            <div className="px-5 py-2.5 bg-stone-50/60 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3 text-[11px] text-stone-500">
+            <div className="px-5 py-2.5 bg-stone-50/60 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500">
               <div className="flex flex-wrap items-center gap-4">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-3 h-2 rounded-xs bg-stone-900 inline-block" />
@@ -358,10 +358,10 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
 
             {/* Horizontal Chronological Axis + Lanes */}
             <div className="overflow-x-auto">
-              <div className="min-w-[740px]">
+              <div className="min-w-[600px] lg:min-w-0">
                 {/* Axis Tick Header */}
                 <div className="flex items-center border-b border-stone-200/80 bg-stone-50/40 px-5 py-2.5">
-                  <div className="w-52 shrink-0 pr-4 text-[11px] font-medium text-stone-500">
+                  <div className="w-40 sm:w-52 shrink-0 pr-4 text-xs font-medium text-stone-500">
                     Opportunity
                   </div>
                   <div className="relative flex-1 h-5">
@@ -377,7 +377,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                                 ? 'translateX(-100%)'
                                 : 'translateX(-50%)',
                         }}
-                        className="absolute top-0 text-[11px] font-mono tabular-nums text-stone-500 whitespace-nowrap"
+                        className="absolute top-0 text-xs font-mono tabular-nums text-stone-500 whitespace-nowrap"
                       >
                         {tick.label}
                       </span>
@@ -385,7 +385,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                     {todayPct !== null && (
                       <span
                         style={{ left: `${todayPct}%`, transform: 'translateX(-50%)' }}
-                        className="absolute -bottom-1 text-[10px] font-semibold text-[#F25C2A] bg-white px-1 rounded"
+                        className="absolute -bottom-1 text-[11px] font-semibold text-[#c94418] bg-white px-1 rounded"
                       >
                         Today
                       </span>
@@ -437,18 +437,18 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                       >
                         {isSelected && (
                           <motion.div
-                            layoutId="kokonut-timeline-row-highlight"
+                            layoutId="timeline-row-highlight"
                             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                            className="absolute left-0 top-1 bottom-1 w-1 rounded-r-full bg-[#F25C2A]"
+                            className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r-full bg-[#F25C2A]"
                           />
                         )}
 
                         {/* Left Opportunity Summary */}
-                        <div className="w-52 shrink-0 pr-4 min-w-0">
+                        <div className="w-40 sm:w-52 shrink-0 pr-4 min-w-0">
                           <p className="text-xs font-semibold text-stone-900 truncate">
                             {opp.title}
                           </p>
-                          <p className="text-[11px] text-stone-500 truncate mt-0.5">
+                          <p className="text-xs text-stone-500 truncate mt-0.5">
                             <span className="capitalize">{opp.type}</span>
                             <span aria-hidden="true"> · </span>
                             <span className="font-mono tabular-nums">
@@ -560,10 +560,10 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                               <span
                                 style={
                                   placeLeft
-                                    ? { right: `${100 - leftEdge + 1.5}%` }
-                                    : { left: `${Math.min(88, rightEdge + 1.5)}%` }
+                                    ? { right: `${Math.max(2, 100 - leftEdge + 1.5)}%` }
+                                    : { left: `${Math.min(82, rightEdge + 1.5)}%` }
                                 }
-                                className="absolute text-[10px] font-mono tabular-nums text-stone-400 whitespace-nowrap pointer-events-none hidden sm:inline"
+                                className="absolute text-[11px] font-mono tabular-nums text-stone-500 whitespace-nowrap max-w-[140px] truncate pointer-events-none hidden sm:inline"
                               >
                                 {caption}
                               </span>
@@ -577,7 +577,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
               </div>
             </div>
 
-            {/* Kokonut Animated Spotlight Detail Footer */}
+            {/* Animated Spotlight Detail Footer */}
             <AnimatePresence mode="wait">
               {activeLane && (
                 <motion.div
@@ -621,7 +621,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                           : `${formatMoney(activeLane.opp.feeAmount, activeLane.opp.currency)}`}
                       </span>
                       {undatedCount > 0 && (
-                        <span className="font-sans text-stone-400">
+                        <span className="font-sans text-stone-500">
                           · {undatedCount} undated not shown
                         </span>
                       )}
@@ -631,7 +631,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectOpp(activeLane.opp)}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
                   >
                     Inspect Details
                     <ArrowRight className="w-3.5 h-3.5" />

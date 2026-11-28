@@ -276,7 +276,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
           <button
             type="button"
             onClick={() => (formOpen && !editingResource ? closeForm() : openAddForm())}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
           >
             {formOpen && !editingResource ? (
               <>
@@ -306,7 +306,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-stone-900">
+                  <h2 className="text-sm font-semibold text-stone-900">
                     {editingResource ? 'Edit Shared Resource' : 'Share a Resource with Your Team'}
                   </h2>
                   <p className="text-xs text-stone-500 mt-0.5">
@@ -436,14 +436,14 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                   <button
                     type="button"
                     onClick={closeForm}
-                    className="px-4 py-2 text-xs font-medium text-stone-600 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer min-h-[38px]"
+                    className="px-4 py-2 text-xs font-medium text-stone-600 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[38px]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-5 py-2 text-xs font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
+                    className="px-5 py-2 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
                   >
                     {submitting
                       ? 'Saving...'
@@ -457,7 +457,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Search & Kokonut-style Smooth Category Filter */}
+        {/* Search & Category Filter */}
         <div className="bg-white border border-stone-200/80 rounded-2xl p-4 space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
@@ -478,7 +478,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPinnedOnly((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-full border transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
                   pinnedOnly
                     ? 'bg-stone-900 text-white border-stone-900'
                     : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
@@ -493,7 +493,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
           <div
             role="tablist"
             aria-label="Resource categories"
-            className="flex items-center gap-1 overflow-x-auto p-1 bg-stone-100/90 rounded-full no-scrollbar"
+            className="flex items-center gap-1 overflow-x-auto p-1 bg-stone-100 rounded-xl no-scrollbar"
           >
             {categoryTabs.map((tab) => {
               const active = categoryFilter === tab.id;
@@ -504,20 +504,20 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setCategoryFilter(tab.id)}
-                  className={`relative px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active ? 'text-white' : 'text-stone-600 hover:text-stone-900'
+                  className={`relative px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active ? 'text-stone-900' : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="resources-category-pill"
                       transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                      className="absolute inset-0 bg-stone-900 rounded-full"
+                      className="absolute inset-0 bg-white rounded-lg shadow-xs"
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5 tabular-nums">
                     <span>{tab.label}</span>
-                    <span className={active ? 'text-stone-300' : 'text-stone-400'}>
+                    <span className="text-stone-500">
                       {categoryCounts[tab.id]}
                     </span>
                   </span>
@@ -566,7 +566,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                 <button
                   type="button"
                   onClick={openAddForm}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer min-h-[44px]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer min-h-[40px]"
                 >
                   <Plus className="w-4 h-4" />
                   Add First Resource
@@ -579,7 +579,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                     setCategoryFilter('all');
                     setPinnedOnly(false);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
                 >
                   Reset Filters
                 </button>
@@ -637,7 +637,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                           </a>
 
                           {resource.pinned && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F25C2A]">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#c94418]">
                               <Pin className="w-3 h-3" />
                               Pinned
                             </span>
@@ -649,7 +649,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                             {RESOURCE_CATEGORY_LABELS[resource.category]}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono text-[11px] text-stone-600">
+                          <span className="font-mono text-xs text-stone-600">
                             {domain}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -657,7 +657,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                           {parsedTags.length > 0 && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="text-stone-400">
+                              <span className="text-stone-500">
                                 {parsedTags.map((t) => `#${t}`).join(' ')}
                               </span>
                             </>
@@ -673,24 +673,24 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                     </div>
 
                     {/* Actions */}
-                    <div className="flex flex-wrap items-center gap-2 shrink-0 pl-13 lg:pl-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0 pl-[54px] lg:pl-0">
                       {isConfirmingDelete ? (
-                        <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-full px-2.5 py-1">
-                          <span className="text-[11px] font-medium text-red-700 px-1">
+                        <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-xl px-2.5 py-1">
+                          <span className="text-xs font-medium text-red-700 px-1">
                             Delete link?
                           </span>
                           <button
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleConfirmDelete(resource.id)}
-                            className="px-2.5 py-1 text-[11px] font-semibold text-white bg-red-600 rounded-full hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-60 cursor-pointer"
                           >
                             {isBusy ? 'Deleting...' : 'Delete'}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1 text-[11px] font-medium text-stone-600 hover:text-stone-900 cursor-pointer"
+                            className="px-2 py-1 text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -700,7 +700,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleCopy(resource)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[34px]"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[34px]"
                           >
                             {isCopied ? (
                               <>
@@ -719,7 +719,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                             href={resource.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-stone-900 bg-stone-100 hover:bg-stone-200/80 rounded-full transition-colors whitespace-nowrap shrink-0 min-h-[34px]"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-stone-900 bg-stone-100 hover:bg-stone-200/80 rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[34px]"
                           >
                             Open
                             <ExternalLink className="w-3 h-3" />
@@ -731,9 +731,9 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                             onClick={() => handleTogglePin(resource)}
                             title={resource.pinned ? 'Unpin resource' : 'Pin resource to top'}
                             aria-label={resource.pinned ? 'Unpin resource' : 'Pin resource to top'}
-                            className={`p-2 rounded-full border transition-colors cursor-pointer min-h-[34px] min-w-[34px] flex items-center justify-center ${
+                            className={`p-2 rounded-lg border transition-colors cursor-pointer min-h-[34px] min-w-[34px] flex items-center justify-center ${
                               resource.pinned
-                                ? 'bg-[#F25C2A]/10 border-[#F25C2A]/30 text-[#F25C2A]'
+                                ? 'bg-[#F25C2A]/10 border-[#F25C2A]/30 text-[#c94418]'
                                 : 'bg-white border-stone-200 text-stone-500 hover:text-stone-900 hover:bg-stone-50'
                             }`}
                           >
@@ -747,7 +747,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                                 onClick={() => openEditForm(resource)}
                                 title="Edit resource"
                                 aria-label={`Edit ${resource.title}`}
-                                className="p-2 rounded-full bg-white border border-stone-200 text-stone-500 hover:text-stone-900 hover:bg-stone-50 transition-colors cursor-pointer min-h-[34px] min-w-[34px] flex items-center justify-center"
+                                className="p-2 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-stone-900 hover:bg-stone-50 transition-colors cursor-pointer min-h-[34px] min-w-[34px] flex items-center justify-center"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>
@@ -756,7 +756,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                                 onClick={() => setConfirmDeleteId(resource.id)}
                                 title="Delete resource"
                                 aria-label={`Delete ${resource.title}`}
-                                className="p-2 rounded-full bg-white border border-stone-200 text-stone-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors cursor-pointer min-h-[34px] min-w-[34px] flex items-center justify-center"
+                                className="p-2 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors cursor-pointer min-h-[34px] min-w-[34px] flex items-center justify-center"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

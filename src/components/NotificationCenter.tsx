@@ -60,7 +60,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close notifications"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-full cursor-pointer"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-xl cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -72,7 +72,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             <button
               type="button"
               onClick={onToggleBrowserAlerts}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-full border transition-colors cursor-pointer min-h-[38px] ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border transition-colors cursor-pointer min-h-[36px] ${
                 browserAlertsEnabled
                   ? 'text-white bg-stone-900 border-stone-900'
                   : 'text-stone-700 bg-white border-stone-200 hover:bg-stone-100'
@@ -135,7 +135,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   onSelectNotification(n);
                 }}
                 className={`px-5 py-4 hover:bg-stone-50 transition-colors cursor-pointer flex items-start gap-3 ${
-                  !n.read ? 'bg-orange-50/40' : ''
+                  !n.read ? 'bg-[#F25C2A]/[0.05]' : ''
                 }`}
               >
                 <div
@@ -172,7 +172,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                       e.stopPropagation();
                       onMarkRead(n.id);
                     }}
-                    className="text-xs font-medium text-[#F25C2A] hover:text-orange-700 shrink-0 px-2 py-1"
+                    className="text-xs font-medium text-[#c94418] hover:text-[#a83611] shrink-0 px-2 py-1 rounded-lg hover:bg-[#F25C2A]/10 cursor-pointer"
                   >
                     Read
                   </button>

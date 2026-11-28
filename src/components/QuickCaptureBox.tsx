@@ -193,20 +193,20 @@ export const QuickCaptureBox: React.FC<QuickCaptureBoxProps> = ({
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
       className={`border rounded-2xl p-4 transition-colors ${
-        dragging ? 'border-[#F25C2A] bg-orange-50/40' : 'border-stone-200/80 bg-stone-50/80'
+        dragging ? 'border-[#F25C2A] bg-[#F25C2A]/[0.05]' : 'border-stone-200/80 bg-stone-50/80'
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="inline-flex items-center p-0.5 bg-white border border-stone-200/90 rounded-xl">
+        <div className="inline-flex items-center p-1 bg-stone-100 rounded-xl">
           <button
             type="button"
             onClick={() => {
               setActiveTab('link');
               setErrorMessage('');
             }}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'link'
-                ? 'bg-stone-900 text-white'
+                ? 'bg-white text-stone-900 shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
             }`}
           >
@@ -219,9 +219,9 @@ export const QuickCaptureBox: React.FC<QuickCaptureBoxProps> = ({
               setActiveTab('text');
               setErrorMessage('');
             }}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'text'
-                ? 'bg-stone-900 text-white'
+                ? 'bg-white text-stone-900 shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
             }`}
           >
@@ -271,13 +271,13 @@ export const QuickCaptureBox: React.FC<QuickCaptureBoxProps> = ({
                 }
               }}
               placeholder="https://devpost.com/hackathons/... or https://unstop.com/..."
-              className="flex-1 px-3.5 py-2.5 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[42px]"
+              className="flex-1 px-3.5 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
             />
             <button
               type="button"
               disabled={extracting}
               onClick={() => void handleExtractLink()}
-              className="px-4 py-2.5 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-60 transition-colors shrink-0 cursor-pointer flex items-center justify-center gap-1.5 min-h-[42px] whitespace-nowrap"
+              className="px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-60 transition-colors shrink-0 cursor-pointer flex items-center justify-center gap-1.5 min-h-[40px] whitespace-nowrap"
             >
               {extracting ? (
                 <>
@@ -292,7 +292,7 @@ export const QuickCaptureBox: React.FC<QuickCaptureBoxProps> = ({
               )}
             </button>
           </div>
-          <p className="text-[11px] text-stone-500">
+          <p className="text-xs text-stone-500">
             Scrapes the page with Gemini to populate title, organizer, last date, and registration fee.
           </p>
         </div>

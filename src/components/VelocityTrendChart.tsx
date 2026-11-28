@@ -229,14 +229,14 @@ export const VelocityTrendChart: React.FC<VelocityTrendChartProps> = ({
           <div
             role="tablist"
             aria-label="Velocity chart view mode"
-            className="inline-flex items-center p-1 bg-stone-100 rounded-lg"
+            className="inline-flex items-center p-1 bg-stone-100 rounded-xl"
           >
             <button
               type="button"
               role="tab"
               aria-selected={mode === 'daily'}
               onClick={() => setMode('daily')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 mode === 'daily'
                   ? 'bg-white text-stone-900 shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
@@ -249,7 +249,7 @@ export const VelocityTrendChart: React.FC<VelocityTrendChartProps> = ({
               role="tab"
               aria-selected={mode === 'cumulative'}
               onClick={() => setMode('cumulative')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 mode === 'cumulative'
                   ? 'bg-white text-stone-900 shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
@@ -273,7 +273,7 @@ export const VelocityTrendChart: React.FC<VelocityTrendChartProps> = ({
             <button
               type="button"
               onClick={onOpenAddModal}
-              className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
             >
               Add Opportunity
             </button>

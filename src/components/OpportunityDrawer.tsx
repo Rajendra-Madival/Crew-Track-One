@@ -216,7 +216,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => onEdit(opportunity)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 Edit
@@ -226,7 +226,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close details"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-full transition-colors cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-xl transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -328,7 +328,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                   href={opportunity.officialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors min-h-[40px]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors min-h-[40px]"
                 >
                   Official Event Page
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -339,7 +339,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                   href={opportunity.submissionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors min-h-[40px]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors min-h-[40px]"
                 >
                   Submission / Repo Link
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -353,7 +353,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                       aria-label="Choose date to export to calendar"
                       value={effectiveCalendarTarget}
                       onChange={(e) => setCalendarTarget(e.target.value as CalendarExportTarget)}
-                      className="text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-full px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
+                      className="text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
                     >
                       <option value="deadline">Deadline Date</option>
                       <option value="event">Event Dates</option>
@@ -365,7 +365,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                       href={googleCalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors min-h-[40px]"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors min-h-[40px]"
                     >
                       <CalendarPlus className="w-3.5 h-3.5 text-[#F25C2A]" />
                       Google Calendar
@@ -375,7 +375,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => downloadOpportunityIcs(opportunity, 'all')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
                   >
                     <Download className="w-3.5 h-3.5 text-stone-600" />
                     Export .ics
@@ -410,7 +410,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={handleSplitEvenly}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer min-h-[38px]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[36px]"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Split Evenly
@@ -483,7 +483,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                             ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
                             : p.paymentStatus === 'waived'
                               ? 'text-stone-600 bg-stone-50 border-stone-200'
-                              : 'text-orange-700 bg-orange-50 border-orange-200'
+                              : 'text-[#c94418] bg-[#F25C2A]/10 border-[#F25C2A]/25'
                         }`}
                       >
                         <option value="pending">Pending</option>
@@ -550,7 +550,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                   type="button"
                   disabled={busy || (!selectedMemberToAdd && !customMemberName.trim())}
                   onClick={handleAddAssignedMember}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-stone-900 rounded-full hover:bg-stone-800 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap min-h-[42px]"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
                 >
                   <Plus className="w-4 h-4" />
                   Assign
@@ -587,14 +587,14 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={handleDeleteClick}
-                    className="px-3 py-1.5 text-xs font-medium text-white bg-red-600 rounded-full hover:bg-red-700 cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 cursor-pointer"
                   >
                     Yes, delete
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="px-3 py-1.5 text-xs font-medium text-stone-600 bg-stone-100 rounded-full hover:bg-stone-200 cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 cursor-pointer"
                   >
                     Cancel
                   </button>

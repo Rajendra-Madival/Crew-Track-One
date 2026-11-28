@@ -142,7 +142,7 @@ function getActivityVisual(type: ActivityType): {
     case 'note_updated':
       return {
         icon: <StickyNote className="w-4 h-4" />,
-        wellClass: 'bg-[#FEF3C7] text-amber-800',
+        wellClass: 'bg-stone-100 text-stone-700',
       };
     case 'resource_added':
       return {
@@ -363,7 +363,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-semibold text-stone-900">Team Activity Log</h2>
-                <span className="text-xs font-mono tabular-nums text-stone-400">
+                <span className="text-xs font-mono tabular-nums text-stone-500">
                   {combinedFeed.length}
                 </span>
               </div>
@@ -378,7 +378,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                 aria-label="Filter team activity by member"
                 value={actorFilter}
                 onChange={(e) => setActorFilter(e.target.value)}
-                className="px-3 py-1.5 text-xs font-medium text-stone-700 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[36px] self-start sm:self-auto"
+                className="px-3 py-1.5 text-xs font-medium text-stone-700 bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[36px] self-start sm:self-auto"
               >
                 <option value="all">Member: All ({combinedFeed.length})</option>
                 {actorOptions.map((actor) => (
@@ -393,7 +393,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
           <div
             role="tablist"
             aria-label="Filter team activity log"
-            className="flex items-center gap-1 overflow-x-auto p-1 bg-stone-100/90 rounded-full no-scrollbar self-start"
+            className="flex items-center gap-1 overflow-x-auto p-1 bg-stone-100 rounded-xl no-scrollbar self-start max-w-full"
           >
             {tabs.map((tab) => {
               const active = filter === tab.id;
@@ -404,20 +404,20 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(tab.id)}
-                  className={`relative px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active ? 'text-white' : 'text-stone-600 hover:text-stone-900'
+                  className={`relative px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active ? 'text-stone-900' : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="team-activity-log-tab-pill"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 bg-stone-900 rounded-full"
+                      className="absolute inset-0 bg-white rounded-lg shadow-xs"
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5 tabular-nums">
                     <span>{tab.label}</span>
-                    <span className={active ? 'text-stone-300' : 'text-stone-400'}>
+                    <span className="text-stone-500">
                       {filterCounts[tab.id]}
                     </span>
                   </span>
@@ -520,7 +520,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                             <span aria-hidden="true">·</span>
                             <span
                               title={exactStamp || undefined}
-                              className="font-mono tabular-nums text-[11px] text-stone-400"
+                              className="font-mono tabular-nums text-xs text-stone-500"
                             >
                               {formatRelativeTime(tsMs)}
                               {exactStamp ? ` (${exactStamp})` : ''}

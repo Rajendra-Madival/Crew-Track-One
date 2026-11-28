@@ -216,7 +216,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold text-stone-900">Quick Notes</h2>
-            <span className="text-xs font-mono tabular-nums text-stone-400">
+            <span className="text-xs font-mono tabular-nums text-stone-500">
               {notes.length}
             </span>
           </div>
@@ -228,7 +228,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
         <div
           role="tablist"
           aria-label="Filter quick notes"
-          className="flex items-center gap-1 overflow-x-auto p-1 bg-stone-100/90 rounded-full no-scrollbar self-start lg:self-auto"
+          className="flex items-center gap-1 overflow-x-auto p-1 bg-stone-100 rounded-xl no-scrollbar self-start lg:self-auto"
         >
           {filterTabs.map((tab) => {
             const active = filter === tab.id;
@@ -239,15 +239,15 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(tab.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-stone-900 text-white'
+                    ? 'bg-white text-stone-900 shadow-xs'
                     : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <span>{tab.label}</span>
-                  <span className={active ? 'text-stone-300' : 'text-stone-400'}>
+                  <span className={active ? 'text-stone-500' : 'text-stone-500'}>
                     {counts[tab.id]}
                   </span>
                 </span>
@@ -263,7 +263,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
         className="px-5 py-4 border-b border-stone-200/80 bg-stone-50/40 space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1 p-1 bg-white border border-stone-200/80 rounded-full">
+          <div className="inline-flex items-center gap-1 p-1 bg-white border border-stone-200/80 rounded-xl">
             {CATEGORIES.map((cat) => {
               const selected = category === cat;
               return (
@@ -271,9 +271,9 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selected
-                      ? 'bg-[#F25C2A] text-white'
+                      ? 'bg-[#F25C2A]/10 text-[#c94418] font-semibold'
                       : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
@@ -287,10 +287,10 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
             type="button"
             onClick={() => setPinOnCreate((v) => !v)}
             aria-pressed={pinOnCreate}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[36px] ${
               pinOnCreate
                 ? 'bg-stone-900 text-white border-stone-900'
-                : 'bg-white text-stone-600 border-stone-200 hover:text-stone-900'
+                : 'bg-white text-stone-600 border-stone-200 hover:text-stone-900 hover:bg-stone-50'
             }`}
           >
             <Pin className="w-3.5 h-3.5" />
@@ -321,14 +321,14 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
         )}
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-stone-400 font-mono tabular-nums">
+          <span className="text-xs text-stone-500 font-mono tabular-nums">
             {content.length}/{BLUEPRINT_LIMITS.NOTE_CONTENT_MAX} · Ctrl+Enter to post
           </span>
 
           <button
             type="submit"
             disabled={!content.trim() || saving}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
           >
             <Plus className="w-3.5 h-3.5" />
             {saving ? 'Posting...' : 'Post Note'}
@@ -375,15 +375,15 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
               >
                 {isEditing ? (
                   <div className="space-y-2.5">
-                    <div className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-full">
+                    <div className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-xl">
                       {CATEGORIES.map((cat) => (
                         <button
                           key={cat}
                           type="button"
                           onClick={() => setEditCategory(cat)}
-                          className={`px-2.5 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             editCategory === cat
-                              ? 'bg-stone-900 text-white'
+                              ? 'bg-white text-stone-900 shadow-xs'
                               : 'text-stone-600 hover:text-stone-900'
                           }`}
                         >
@@ -404,7 +404,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
                       <button
                         type="button"
                         onClick={cancelEdit}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-stone-600 bg-white border border-stone-200 rounded-full hover:bg-stone-50 cursor-pointer whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-stone-600 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 cursor-pointer whitespace-nowrap shrink-0 min-h-[34px]"
                       >
                         <X className="w-3.5 h-3.5" />
                         Cancel
@@ -413,7 +413,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
                         type="button"
                         disabled={!editContent.trim() || editSaving}
                         onClick={() => handleSaveEdit(note)}
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 min-h-[34px]"
                       >
                         <Check className="w-3.5 h-3.5" />
                         {editSaving ? 'Saving...' : 'Save'}
@@ -440,7 +440,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
                         <span aria-hidden="true">·</span>
                         <span>{note.authorName}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums text-[11px] text-stone-400">
+                        <span className="font-mono tabular-nums text-xs text-stone-500">
                           {formatRelativeTime(tsMs)}
                         </span>
                       </div>
@@ -491,14 +491,14 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
                             type="button"
                             disabled={busyNoteId === note.id}
                             onClick={() => handleDelete(note.id)}
-                            className="px-2.5 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-full cursor-pointer whitespace-nowrap shrink-0"
+                            className="px-2.5 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                           >
                             {busyNoteId === note.id ? '...' : 'Delete'}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1 text-xs font-medium text-stone-600 hover:text-stone-900 rounded-full cursor-pointer whitespace-nowrap shrink-0"
+                            className="px-2 py-1 text-xs font-medium text-stone-600 hover:text-stone-900 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                           >
                             Cancel
                           </button>

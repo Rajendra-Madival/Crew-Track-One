@@ -66,7 +66,7 @@ export const TeamSwitchModal: React.FC<TeamSwitchModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-full cursor-pointer"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-xl cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -160,7 +160,7 @@ export const TeamSwitchModal: React.FC<TeamSwitchModalProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 disabled:opacity-60 cursor-pointer min-h-[44px]"
+            className="w-full py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-60 cursor-pointer min-h-[40px]"
           >
             {submitting ? 'Working...' : mode === 'join' ? 'Join Workspace' : 'Create Workspace'}
           </button>

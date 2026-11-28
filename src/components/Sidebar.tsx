@@ -5,6 +5,7 @@ import {
   Clock,
   Coins,
   FolderGit2,
+  History,
   Home,
   LayoutGrid,
   LogOut,
@@ -106,61 +107,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       count: counts.members,
       icon: <Users className="w-4 h-4 shrink-0" />,
     },
+    {
+      id: 'changelog',
+      label: 'ChangeLog & Docs',
+      icon: <History className="w-4 h-4 shrink-0" />,
+    },
   ];
 
   return (
     <>
-      {/* Desktop Slim Icon Rail (matching calm minimalist aesthetic) */}
-      <aside className="hidden lg:flex flex-col items-center justify-between py-4 px-2.5 w-16 shrink-0 sticky top-20 h-[calc(100vh-5.5rem)]">
-        <div className="bg-white border border-stone-200/80 rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
-          {navItems.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <a
-                key={item.id}
-                href={TAB_TO_PATH[item.id]}
-                title={item.count !== undefined ? `${item.label} (${item.count})` : item.label}
-                aria-label={item.label}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  e.preventDefault();
-                  onSelectTab(item.id);
-                }}
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-stone-900 text-white'
-                    : 'text-stone-500 hover:bg-stone-100 hover:text-stone-900'
-                }`}
-              >
-                {item.icon}
-              </a>
-            );
-          })}
-        </div>
-
-        <div className="bg-white border border-stone-200/80 rounded-full py-2 px-1.5 flex flex-col items-center gap-1.5">
-          <button
-            type="button"
-            title="Create or join another team"
-            aria-label="Create or join another team"
-            onClick={onOpenCreateOrJoin}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-stone-500 hover:bg-stone-100 hover:text-stone-900 transition-colors cursor-pointer"
-          >
-            <PlusCircle className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            title="Sign out"
-            aria-label="Sign out"
-            onClick={onSignOut}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-stone-500 hover:bg-stone-100 hover:text-stone-900 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile Slide-Over Drawer */}
+      {/* Mobile & Tablet Slide-Over Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div

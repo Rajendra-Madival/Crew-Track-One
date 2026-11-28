@@ -208,12 +208,23 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
     const highThreshold = Math.max(3, Math.ceil(avg + 1.5));
 
     return {
-      rows: rows.map((r) => ({
-        ...r,
-        hackPct: Math.round((r.hackathons / maxTotal) * 100),
-        internPct: Math.round((r.internships / maxTotal) * 100),
-        isHighLoad: r.total >= highThreshold && r.total > minTotal,
-      })),
+      rows: rows.map((r) => {
+        const rawHack = Math.round((r.hackathons / maxTotal) * 100);
+        const rawIntern = Math.round((r.internships / maxTotal) * 100);
+        let hackPct = r.hackathons > 0 ? Math.max(8, rawHack) : 0;
+        let internPct = r.internships > 0 ? Math.max(8, rawIntern) : 0;
+        if (hackPct + internPct > 100) {
+          const totalPct = hackPct + internPct;
+          hackPct = Math.floor((hackPct / totalPct) * 100);
+          internPct = 100 - hackPct;
+        }
+        return {
+          ...r,
+          hackPct,
+          internPct,
+          isHighLoad: r.total >= highThreshold && r.total > minTotal,
+        };
+      }),
       avg,
       minTotal,
       maxCount: rows.length > 0 ? Math.max(...rows.map((r) => r.total)) : 0,
@@ -246,20 +257,20 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
       {/* Calm Greeting Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">
+          <h1 className="text-2xl font-bold tracking-tight text-stone-900">
             {getGreeting()}, {firstName}
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="text-sm text-stone-500 mt-0.5">
             Stay on top of your deadlines, monitor fee shares, and track team progress.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {onOpenSkillMatch && (
             <button
               type="button"
               onClick={onOpenSkillMatch}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
             >
               <Sparkles className="w-4 h-4 text-[#F25C2A]" />
               AI Skill Match
@@ -269,7 +280,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
             <button
               type="button"
               onClick={onOpenImportModal}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
             >
               <Download className="w-4 h-4 text-stone-600" />
               Import Unstop / Devpost
@@ -278,7 +289,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
           >
             <Plus className="w-4 h-4" />
             Add Opportunity
@@ -288,63 +299,65 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
 
       {activeOpps.length === 0 ? (
         <>
-          <section className="bg-white border border-stone-200/80 rounded-2xl px-6 py-16 text-center">
-          <h2 className="text-lg font-semibold text-stone-900">
-            A calm space for your team&apos;s hackathons &amp; internships
-          </h2>
-          <p className="text-sm text-stone-500 max-w-md mx-auto mt-2 leading-relaxed">
-            Click Add Opportunity to log an event manually or auto-fill from a link, or import
-            directly from Unstop and Devpost.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={onOpenAddModal}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer min-h-[44px]"
-            >
-              <Plus className="w-4 h-4" />
-              Add Opportunity
-            </button>
-            {onOpenImportModal && (
+          <section className="bg-white border border-stone-200/80 rounded-2xl px-6 py-14 text-center">
+            <h2 className="text-base font-semibold text-stone-900">
+              A calm space for your team&apos;s hackathons &amp; internships
+            </h2>
+            <p className="text-sm text-stone-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+              Click Add Opportunity to log an event manually or auto-fill from a link, or import
+              directly from Unstop and Devpost.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
-                onClick={onOpenImportModal}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer min-h-[44px]"
+                onClick={onOpenAddModal}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer min-h-[40px]"
               >
-                <Download className="w-4 h-4 text-stone-600" />
-                Import from Unstop / Devpost
+                <Plus className="w-4 h-4" />
+                Add Opportunity
               </button>
-            )}
-            <button
-              type="button"
-              disabled={seeding}
-              onClick={onSeedSamples}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-full hover:bg-stone-50 disabled:opacity-60 transition-colors cursor-pointer min-h-[44px]"
-            >
-              <Sparkles className="w-4 h-4 text-[#F25C2A]" />
-              {seeding ? 'Loading...' : 'Load 3 Starter Examples'}
-            </button>
-          </div>
+              {onOpenImportModal && (
+                <button
+                  type="button"
+                  onClick={onOpenImportModal}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
+                >
+                  <Download className="w-4 h-4 text-stone-600" />
+                  Import from Unstop / Devpost
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={seeding}
+                onClick={onSeedSamples}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 disabled:opacity-60 transition-colors cursor-pointer min-h-[40px]"
+              >
+                <Sparkles className="w-4 h-4 text-[#F25C2A]" />
+                {seeding ? 'Loading...' : 'Load 3 Starter Examples'}
+              </button>
+            </div>
           </section>
-          <QuickNotesSection
-            notes={notes}
-            loading={notesLoading}
-            currentUserId={currentUserId}
-            isAdmin={isAdmin}
-            onSaveNote={onSaveNote}
-            onTogglePinned={onToggleNotePinned}
-            onDeleteNote={onDeleteNote}
-          />
-          <ActivityFeed
-            activities={activities}
-            opportunities={opportunities}
-            resources={resources}
-            notes={notes}
-            members={members}
-            loading={activitiesLoading}
-            onSelectOpp={onSelectOpp}
-            onNavigateTab={onNavigateTab}
-          />
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+            <QuickNotesSection
+              notes={notes}
+              loading={notesLoading}
+              currentUserId={currentUserId}
+              isAdmin={isAdmin}
+              onSaveNote={onSaveNote}
+              onTogglePinned={onToggleNotePinned}
+              onDeleteNote={onDeleteNote}
+            />
+            <ActivityFeed
+              activities={activities}
+              opportunities={opportunities}
+              resources={resources}
+              notes={notes}
+              members={members}
+              loading={activitiesLoading}
+              onSelectOpp={onSelectOpp}
+              onNavigateTab={onNavigateTab}
+            />
+          </div>
         </>
       ) : (
         <>
@@ -354,8 +367,8 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
             <section className="lg:col-span-4 bg-white border border-stone-200/80 rounded-2xl p-5 flex flex-col justify-between gap-5">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-stone-600">Pending Team Fees</span>
-                  <span className="text-xs font-mono font-medium text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full">
+                  <span className="text-sm font-semibold text-stone-900">Pending Team Fees</span>
+                  <span className="text-xs font-mono font-medium text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-lg">
                     {defaultCurrency}
                   </span>
                 </div>
@@ -369,22 +382,14 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                     : 'All teammate fee shares are settled'}
                 </p>
 
-                <div className="grid grid-cols-2 gap-2.5 mt-4">
-                  <button
-                    type="button"
-                    onClick={onOpenAddModal}
-                    className="py-2.5 px-3 text-xs font-semibold text-white bg-stone-900 rounded-full hover:bg-stone-800 transition-colors cursor-pointer min-h-[40px]"
-                  >
-                    + Add New
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateTab('payments')}
-                    className="py-2.5 px-3 text-xs font-medium text-stone-800 bg-white border border-stone-200 rounded-full hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
-                  >
-                    Monitor Payments
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('payments')}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-1.5 py-2 px-3.5 text-xs font-medium text-stone-800 bg-stone-50 border border-stone-200/80 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer min-h-[38px]"
+                >
+                  Monitor Payments
+                  <ArrowRight className="w-3.5 h-3.5 text-stone-500" />
+                </button>
               </div>
 
               <div>
@@ -401,7 +406,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                     <p className="text-sm font-bold font-mono tabular-nums text-stone-900">
                       {stats.hackCount}
                     </p>
-                    <p className="text-[11px] text-stone-500 truncate">Hackathons</p>
+                    <p className="text-xs text-stone-500 truncate">Hackathons</p>
                   </button>
 
                   <button
@@ -413,7 +418,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                     <p className="text-sm font-bold font-mono tabular-nums text-stone-900">
                       {stats.internCount}
                     </p>
-                    <p className="text-[11px] text-stone-500 truncate">Internships</p>
+                    <p className="text-xs text-stone-500 truncate">Internships</p>
                   </button>
 
                   <button
@@ -425,7 +430,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                     <p className="text-sm font-bold font-mono tabular-nums text-stone-900">
                       {stats.urgentCount}
                     </p>
-                    <p className="text-[11px] text-stone-500 truncate">Due 7d</p>
+                    <p className="text-xs text-stone-500 truncate">Due 7d</p>
                   </button>
                 </div>
               </div>
@@ -436,17 +441,17 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab('urgent')}
-                className="bg-[#F25C2A] text-white rounded-xl p-4 text-left flex flex-col justify-between hover:bg-[#e05222] transition-colors cursor-pointer"
+                className="bg-stone-50 hover:bg-stone-100 border border-[#F25C2A]/25 rounded-xl p-4 text-left flex flex-col justify-between transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-white/90">Closing Soon</span>
-                  <CalendarClock className="w-4 h-4 text-white/80" />
+                  <span className="text-xs font-medium text-stone-700">Closing Soon</span>
+                  <CalendarClock className="w-4 h-4 text-[#F25C2A]" />
                 </div>
                 <div className="mt-4">
-                  <p className="text-2xl sm:text-3xl font-bold font-mono tabular-nums">
+                  <p className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#F25C2A]">
                     {stats.urgentCount}
                   </p>
-                  <p className="text-xs text-white/85 mt-1">Within next 7 days</p>
+                  <p className="text-xs text-stone-500 mt-1">Within next 7 days</p>
                 </div>
               </button>
 
@@ -466,17 +471,15 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
 
               <button
                 type="button"
-                onClick={() => onNavigateTab('payments')}
+                onClick={() => onNavigateTab('resources')}
                 className="bg-stone-50 hover:bg-stone-100 rounded-xl p-4 text-left flex flex-col justify-between transition-colors cursor-pointer"
               >
-                <span className="text-xs font-medium text-stone-600">Fees Settled</span>
+                <span className="text-xs font-medium text-stone-600">Team Resources</span>
                 <div className="mt-4">
-                  <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-stone-900 truncate">
-                    {formatMoney(stats.paidFees, defaultCurrency)}
+                  <p className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-stone-900">
+                    {resources.length}
                   </p>
-                  <p className="text-xs text-emerald-600 font-medium mt-1">
-                    {settlementPct}% collected
-                  </p>
+                  <p className="text-xs text-stone-500 mt-1">Shared links &amp; decks</p>
                 </div>
               </button>
 
@@ -487,7 +490,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-stone-600">Teammates</span>
-                  <Users className="w-4 h-4 text-stone-400" />
+                  <Users className="w-4 h-4 text-stone-500" />
                 </div>
                 <div className="mt-4">
                   <p className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-stone-900">
@@ -523,7 +526,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
               <div className="mt-4 pt-2 grid grid-cols-5 gap-3 items-end h-40">
                 {stageBars.map((bar) => (
                   <div key={bar.key} className="flex flex-col items-center h-full justify-end gap-2">
-                    <span className="text-[11px] font-mono tabular-nums text-stone-400">
+                    <span className="text-xs font-mono tabular-nums text-stone-500">
                       {bar.total}
                     </span>
                     <div className="w-full max-w-[28px] flex-1 flex flex-col justify-end gap-1">
@@ -545,7 +548,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                         <div className="w-full h-2 bg-stone-100 rounded-md" />
                       )}
                     </div>
-                    <span className="text-[11px] text-stone-500 truncate max-w-full">
+                    <span className="text-xs text-stone-500 truncate max-w-full">
                       {bar.short}
                     </span>
                   </div>
@@ -641,7 +644,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                             </span>
                             <span className="font-mono tabular-nums shrink-0 flex items-center gap-1.5">
                               {row.isHighLoad && (
-                                <span className="text-[11px] font-sans font-medium text-[#F25C2A]">
+                                <span className="text-xs font-sans font-medium text-[#F25C2A]">
                                   High load
                                 </span>
                               )}
@@ -651,13 +654,13 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                           <div className="h-2 w-full bg-stone-100 rounded-full overflow-hidden flex gap-0.5">
                             {row.hackathons > 0 && (
                               <div
-                                style={{ width: `${Math.max(8, row.hackPct)}%` }}
+                                style={{ width: `${row.hackPct}%` }}
                                 className="h-full bg-stone-900 rounded-l-full transition-all"
                               />
                             )}
                             {row.internships > 0 && (
                               <div
-                                style={{ width: `${Math.max(8, row.internPct)}%` }}
+                                style={{ width: `${row.internPct}%` }}
                                 className="h-full bg-[#F25C2A] rounded-r-full transition-all"
                               />
                             )}
@@ -666,7 +669,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                       ))}
                     </div>
 
-                    <div className="mt-3.5 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+                    <div className="mt-3.5 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
                       <span className="inline-flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-xs bg-stone-900 inline-block" />
                         Hackathons
@@ -684,7 +687,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
               {stats.nextClosing && (
                 <section
                   onClick={() => onSelectOpp(stats.nextClosing!)}
-                  className="flex-1 bg-stone-900 text-white rounded-2xl p-5 flex flex-col justify-between cursor-pointer hover:bg-stone-800 transition-colors"
+                  className="bg-stone-900 text-white rounded-2xl p-5 flex flex-col justify-between cursor-pointer hover:bg-stone-800 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-stone-300">
@@ -695,7 +698,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                     </span>
                   </div>
 
-                  <div className="my-4">
+                  <div className="my-3.5">
                     <h3 className="text-base font-semibold leading-snug line-clamp-2">
                       {stats.nextClosing.title}
                     </h3>
@@ -831,26 +834,28 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
             </section>
           </div>
 
-          <QuickNotesSection
-            notes={notes}
-            loading={notesLoading}
-            currentUserId={currentUserId}
-            isAdmin={isAdmin}
-            onSaveNote={onSaveNote}
-            onTogglePinned={onToggleNotePinned}
-            onDeleteNote={onDeleteNote}
-          />
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+            <QuickNotesSection
+              notes={notes}
+              loading={notesLoading}
+              currentUserId={currentUserId}
+              isAdmin={isAdmin}
+              onSaveNote={onSaveNote}
+              onTogglePinned={onToggleNotePinned}
+              onDeleteNote={onDeleteNote}
+            />
 
-          <ActivityFeed
-            activities={activities}
-            opportunities={opportunities}
-            resources={resources}
-            notes={notes}
-            members={members}
-            loading={activitiesLoading}
-            onSelectOpp={onSelectOpp}
-            onNavigateTab={onNavigateTab}
-          />
+            <ActivityFeed
+              activities={activities}
+              opportunities={opportunities}
+              resources={resources}
+              notes={notes}
+              members={members}
+              loading={activitiesLoading}
+              onSelectOpp={onSelectOpp}
+              onNavigateTab={onNavigateTab}
+            />
+          </div>
         </>
       )}
     </div>
