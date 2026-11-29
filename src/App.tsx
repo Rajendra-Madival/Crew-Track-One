@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { AuthGate } from './components/AuthGate';
 import { BrandLogo } from './components/BrandLogo';
+import { CatGuideModal } from './components/CatGuideModal';
 import { DashboardHome } from './components/DashboardHome';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandingPage } from './components/LandingPage';
@@ -879,6 +880,7 @@ function WorkspaceApp() {
 
   return (
     <div className="min-h-screen bg-[#F5F5F4] flex flex-col">
+      <CatGuideModal onNavigateTab={setActiveTab} />
       {/* Unified Top Navigation Bar */}
       <header className="sticky top-0 z-20 bg-[#F5F5F4]/95 backdrop-blur-md border-b border-stone-200/70 px-4 sm:px-6 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">

@@ -8,6 +8,7 @@ import { CURRENCY_META, SPECIALTY_SUGGESTIONS, type CurrencyCode } from '../type
 import { BrandLogo } from './BrandLogo';
 import { DropdownWithCustom } from './DropdownWithCustom';
 import { LandingPage } from './LandingPage';
+import { CatGuideModal } from './CatGuideModal';
 
 interface AuthGateProps {
   user: User | null;
@@ -34,6 +35,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const [inviteCode, setInviteCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+
 
   const handleGoogleSignIn = async () => {
     setAuthError('');
@@ -112,7 +114,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
           <BrandLogo size="md" />
           <div className="flex items-center gap-4">
-            <span className="text-sm text-stone-600 truncate max-w-[220px]">
+            <span className="hidden sm:inline text-sm text-stone-600 truncate max-w-[220px]">
               {user.displayName || user.email}
             </span>
             <button
@@ -126,6 +128,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
           </div>
         </div>
       </header>
+
+
 
       <main className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-lg bg-white border border-stone-200/80 rounded-2xl p-6 sm:p-8">
