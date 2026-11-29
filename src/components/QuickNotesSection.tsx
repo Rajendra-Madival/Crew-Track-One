@@ -328,7 +328,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
           <button
             type="submit"
             disabled={!content.trim() || saving}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
+            className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-[#F25C2A] rounded-xl hover:bg-[#e05222] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
           >
             <Plus className="w-3.5 h-3.5" />
             {saving ? 'Posting...' : 'Post Note'}
@@ -453,7 +453,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
                         disabled={busyNoteId === note.id}
                         title={note.pinned ? 'Unpin note' : 'Pin note to top'}
                         aria-label={note.pinned ? 'Unpin note' : 'Pin note'}
-                        className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                        className={`min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
                           note.pinned
                             ? 'text-[#F25C2A] bg-[#F25C2A]/10 hover:bg-[#F25C2A]/15'
                             : 'text-stone-400 hover:text-stone-700 hover:bg-stone-100'
@@ -469,7 +469,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
                             onClick={() => startEdit(note)}
                             title="Edit note"
                             aria-label="Edit note"
-                            className="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
+                            className="min-h-[38px] min-w-[38px] flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-xl transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -478,7 +478,7 @@ export const QuickNotesSection: React.FC<QuickNotesSectionProps> = ({
                             onClick={() => setConfirmDeleteId(note.id)}
                             title="Delete note"
                             aria-label="Delete note"
-                            className="p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            className="min-h-[38px] min-w-[38px] flex items-center justify-center text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

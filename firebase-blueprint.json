@@ -379,12 +379,15 @@
             "resource_deleted",
             "note_added",
             "note_updated",
-            "note_deleted"
+            "note_deleted",
+            "logbook_added",
+            "logbook_updated",
+            "logbook_deleted"
           ]
         },
         "targetType": {
           "type": "string",
-          "enum": ["opportunity", "resource", "payment", "note"]
+          "enum": ["opportunity", "resource", "payment", "note", "logbook"]
         },
         "targetId": {
           "type": "string",
@@ -470,6 +473,94 @@
         "id", "teamId", "category", "content", "pinned",
         "authorUid", "authorName", "createdAt", "updatedAt"
       ]
+    },
+    "LogbookEntry": {
+      "title": "LogbookEntry",
+      "description": "Chronological Development Logbook entry grouping multiple expandable features, technical notes, and optional attachments under a single development day.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dayNumber": {
+          "type": "integer",
+          "description": "Sequential development day index starting at 1 (max 10000)."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "in_progress", "planned"]
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["manual", "github_draft"]
+        },
+        "sourceRef": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "features": {
+          "type": "array",
+          "description": "Bounded list (1 to 20) of structured feature sections grouped under this development day."
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Bounded list (max 3) of external HTTPS screenshot URLs or compressed base64 image uploads."
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "teamId", "dayNumber", "date", "phase", "title", "summary",
+        "status", "sourceType", "sourceRef", "notes", "features", "attachments",
+        "authorUid", "authorName", "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -504,6 +595,10 @@
     "/teams/{teamId}/notes/{noteId}": {
       "schema": { "$ref": "#/entities/TeamNote" },
       "description": "Shared team quick notes for meeting minutes and brainstorm ideas."
+    },
+    "/teams/{teamId}/logbook/{entryId}": {
+      "schema": { "$ref": "#/entities/LogbookEntry" },
+      "description": "Chronological Development Logbook entries organized by day and grouped features."
     }
   }
 }

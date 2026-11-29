@@ -1875,6 +1875,188 @@ async function startServer() {
     }
   });
 
+  // Public GitHub repository commit importer for Development Logbook drafts (read-only, no auto-persistence)
+  app.post('/api/github/commits', async (req, res) => {
+    const rawRepoInput =
+      typeof req.body?.repoUrl === 'string' ? req.body.repoUrl.trim().slice(0, 300) : '';
+    const branchRaw =
+      typeof req.body?.branch === 'string' ? req.body.branch.trim().slice(0, 80) : '';
+    const sinceRaw = typeof req.body?.since === 'string' ? req.body.since.trim() : '';
+    const untilRaw = typeof req.body?.until === 'string' ? req.body.until.trim() : '';
+    const perPageRaw = Number(req.body?.perPage);
+    const perPage = Number.isFinite(perPageRaw)
+      ? Math.max(5, Math.min(50, Math.round(perPageRaw)))
+      : 30;
+
+    if (!rawRepoInput) {
+      res.status(400).json({
+        error: 'Enter a public GitHub repository URL or owner/repo (e.g. vercel/next.js).',
+      });
+      return;
+    }
+
+    let owner = '';
+    let repo = '';
+
+    const slugMatch = rawRepoInput.match(/^([a-zA-Z0-9._-]+)\/([a-zA-Z0-9._-]+?)(?:\.git)?\/?$/);
+    if (slugMatch) {
+      owner = slugMatch[1];
+      repo = slugMatch[2];
+    } else {
+      try {
+        const withScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawRepoInput)
+          ? rawRepoInput
+          : `https://${rawRepoInput}`;
+        const parsed = new URL(withScheme);
+        const host = parsed.hostname.toLowerCase();
+        if (host !== 'github.com' && host !== 'www.github.com') {
+          res.status(400).json({
+            error: 'Only public github.com repository URLs are supported.',
+          });
+          return;
+        }
+        const segments = parsed.pathname.split('/').filter(Boolean);
+        if (segments.length < 2) {
+          res.status(400).json({
+            error: 'Enter a full GitHub repository URL such as https://github.com/owner/repo.',
+          });
+          return;
+        }
+        owner = segments[0];
+        repo = segments[1].replace(/\.git$/i, '');
+      } catch {
+        res.status(400).json({
+          error: 'Invalid GitHub repository format. Use https://github.com/owner/repo or owner/repo.',
+        });
+        return;
+      }
+    }
+
+    const safeSegment = /^[a-zA-Z0-9._-]+$/;
+    if (
+      !safeSegment.test(owner) ||
+      !safeSegment.test(repo) ||
+      owner === '.' ||
+      owner === '..' ||
+      repo === '.' ||
+      repo === '..'
+    ) {
+      res.status(400).json({ error: 'Invalid GitHub owner or repository name.' });
+      return;
+    }
+
+    if (branchRaw && (!/^[a-zA-Z0-9._/-]{1,80}$/.test(branchRaw) || branchRaw.includes('..'))) {
+      res.status(400).json({ error: 'Invalid branch name.' });
+      return;
+    }
+
+    const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (sinceRaw && !isoDateRegex.test(sinceRaw)) {
+      res.status(400).json({ error: 'Since date must be YYYY-MM-DD.' });
+      return;
+    }
+    if (untilRaw && !isoDateRegex.test(untilRaw)) {
+      res.status(400).json({ error: 'Until date must be YYYY-MM-DD.' });
+      return;
+    }
+
+    const apiParams = new URLSearchParams({ per_page: String(perPage) });
+    if (branchRaw) apiParams.set('sha', branchRaw);
+    if (sinceRaw) apiParams.set('since', `${sinceRaw}T00:00:00Z`);
+    if (untilRaw) apiParams.set('until', `${untilRaw}T23:59:59Z`);
+
+    const githubApiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits?${apiParams.toString()}`;
+
+    try {
+      const ghRes = await fetch(githubApiUrl, {
+        signal: AbortSignal.timeout(8500),
+        headers: {
+          'User-Agent': 'CrewTrack-One-Logbook',
+          Accept: 'application/vnd.github+json',
+        },
+      });
+
+      if (ghRes.status === 404) {
+        res.status(404).json({
+          error: `Repository "${owner}/${repo}" was not found or is private. Only public repositories can be imported.`,
+        });
+        return;
+      }
+      if (ghRes.status === 403 || ghRes.status === 429) {
+        res.status(429).json({
+          error: 'GitHub public API rate limit reached temporarily. Please wait a minute and retry.',
+        });
+        return;
+      }
+      if (!ghRes.ok) {
+        res.status(502).json({
+          error: `GitHub returned HTTP ${ghRes.status} while reading commit history.`,
+        });
+        return;
+      }
+
+      const rawList = (await ghRes.json()) as Array<Record<string, any>>;
+      if (!Array.isArray(rawList) || rawList.length === 0) {
+        res.json({
+          repo: `${owner}/${repo}`,
+          branch: branchRaw || 'default',
+          commits: [],
+        });
+        return;
+      }
+
+      const commits = rawList
+        .map((item) => {
+          const sha = typeof item?.sha === 'string' ? item.sha : '';
+          const rawMsg = typeof item?.commit?.message === 'string' ? item.commit.message.trim() : '';
+          const rawDate =
+            typeof item?.commit?.author?.date === 'string'
+              ? item.commit.author.date
+              : typeof item?.commit?.committer?.date === 'string'
+                ? item.commit.committer.date
+                : '';
+          const isoDate = normalizeIsoDate(rawDate);
+          if (!sha || !rawMsg || !isoDate) return null;
+
+          const lines = rawMsg.split(/\r?\n/).map((l: string) => l.trim());
+          const headline = (lines[0] || '').slice(0, 140);
+          const details = lines.slice(1).filter(Boolean).join('\n').slice(0, 400);
+          const authorName = String(
+            item?.commit?.author?.name || item?.author?.login || 'Contributor',
+          )
+            .trim()
+            .slice(0, 80);
+          const htmlUrl =
+            typeof item?.html_url === 'string' && item.html_url.startsWith('https://github.com/')
+              ? item.html_url
+              : `https://github.com/${owner}/${repo}/commit/${sha}`;
+
+          return {
+            sha,
+            shortSha: sha.slice(0, 7),
+            date: isoDate,
+            timestamp: rawDate,
+            headline,
+            details,
+            authorName,
+            htmlUrl,
+          };
+        })
+        .filter((c): c is NonNullable<typeof c> => c !== null);
+
+      res.json({
+        repo: `${owner}/${repo}`,
+        branch: branchRaw || 'default',
+        commits,
+      });
+    } catch (error) {
+      console.error('GitHub commit import error:', error);
+      res.status(502).json({
+        error: 'Unable to reach GitHub right now. Check your repository URL and try again.',
+      });
+    }
+  });
+
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API route not found' });
   });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, BellOff, CheckCheck, Clock, Coins, X } from 'lucide-react';
 import type { AppNotification } from '../types/tracker';
 
@@ -26,6 +26,15 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   onSelectNotification,
 }) => {
   const [filter, setFilter] = useState<'all' | 'unread' | 'deadline' | 'payment'>('all');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -72,7 +81,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             <button
               type="button"
               onClick={onToggleBrowserAlerts}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border transition-colors cursor-pointer min-h-[36px] ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border transition-colors cursor-pointer min-h-[40px] ${
                 browserAlertsEnabled
                   ? 'text-white bg-stone-900 border-stone-900'
                   : 'text-stone-700 bg-white border-stone-200 hover:bg-stone-100'

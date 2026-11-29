@@ -49,7 +49,7 @@ export const OpportunityCards: React.FC<OpportunityCardsProps> = ({
                       onClick={() => downloadOpportunityIcs(opp, 'all')}
                       title="Export deadline & dates (.ics)"
                       aria-label={`Export ${opp.title} to calendar`}
-                      className="p-1 text-stone-500 hover:text-[#F25C2A] rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                      className="min-h-[38px] min-w-[38px] flex items-center justify-center text-stone-500 hover:text-[#F25C2A] rounded-xl hover:bg-stone-100 transition-colors cursor-pointer"
                     >
                       <CalendarPlus className="w-4 h-4" />
                     </button>
@@ -60,7 +60,7 @@ export const OpportunityCards: React.FC<OpportunityCardsProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Open ${opp.title} link`}
-                      className="p-1 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors"
+                      className="min-h-[38px] min-w-[38px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-xl hover:bg-stone-100 transition-colors"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </a>

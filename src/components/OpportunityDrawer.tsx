@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   CalendarPlus,
@@ -65,6 +65,18 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
   const [customMemberRole, setCustomMemberRole] = useState('Team Lead');
   const [calendarTarget, setCalendarTarget] = useState<CalendarExportTarget>('deadline');
   const [drawerError, setDrawerError] = useState('');
+
+  useEffect(() => {
+    if (!opportunity) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [opportunity, onClose]);
 
   if (!opportunity) return null;
 
@@ -322,67 +334,83 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
               </div>
             </dl>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              {opportunity.officialUrl && (
-                <a
-                  href={opportunity.officialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors min-h-[40px]"
-                >
-                  Official Event Page
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
-              {opportunity.submissionUrl && (
-                <a
-                  href={opportunity.submissionUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors min-h-[40px]"
-                >
-                  Submission / Repo Link
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
+            {(opportunity.officialUrl || opportunity.submissionUrl || calendarTargets.hasAnyDate) && (
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {(opportunity.officialUrl || opportunity.submissionUrl) && (
+                  <div className="space-y-2">
+                    <span className="text-xs font-medium text-stone-500 block">
+                      Event &amp; Submission Links
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {opportunity.officialUrl && (
+                        <a
+                          href={opportunity.officialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#F25C2A] rounded-xl hover:bg-[#e05222] transition-colors min-h-[40px]"
+                        >
+                          Official Event Page
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {opportunity.submissionUrl && (
+                        <a
+                          href={opportunity.submissionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors min-h-[40px]"
+                        >
+                          Submission / Repo
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
 
-              {calendarTargets.hasAnyDate && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {calendarTargets.hasDeadline && calendarTargets.hasEventWindow && (
-                    <select
-                      aria-label="Choose date to export to calendar"
-                      value={effectiveCalendarTarget}
-                      onChange={(e) => setCalendarTarget(e.target.value as CalendarExportTarget)}
-                      className="text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
-                    >
-                      <option value="deadline">Deadline Date</option>
-                      <option value="event">Event Dates</option>
-                    </select>
-                  )}
+                {calendarTargets.hasAnyDate && (
+                  <div className="space-y-2">
+                    <span className="text-xs font-medium text-stone-500 block">
+                      Add to Calendar
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {calendarTargets.hasDeadline && calendarTargets.hasEventWindow && (
+                        <select
+                          aria-label="Choose date to export to calendar"
+                          value={effectiveCalendarTarget}
+                          onChange={(e) => setCalendarTarget(e.target.value as CalendarExportTarget)}
+                          className="text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
+                        >
+                          <option value="deadline">Deadline Date</option>
+                          <option value="event">Event Dates</option>
+                        </select>
+                      )}
 
-                  {googleCalUrl && (
-                    <a
-                      href={googleCalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors min-h-[40px]"
-                    >
-                      <CalendarPlus className="w-3.5 h-3.5 text-[#F25C2A]" />
-                      Google Calendar
-                    </a>
-                  )}
+                      {googleCalUrl && (
+                        <a
+                          href={googleCalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors min-h-[40px]"
+                        >
+                          <CalendarPlus className="w-3.5 h-3.5 text-[#F25C2A]" />
+                          Google Calendar
+                        </a>
+                      )}
 
-                  <button
-                    type="button"
-                    onClick={() => downloadOpportunityIcs(opportunity, 'all')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
-                  >
-                    <Download className="w-3.5 h-3.5 text-stone-600" />
-                    Export .ics
-                  </button>
-                </div>
-              )}
-            </div>
+                      <button
+                        type="button"
+                        onClick={() => downloadOpportunityIcs(opportunity, 'all')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
+                      >
+                        <Download className="w-3.5 h-3.5 text-stone-600" />
+                        Export .ics
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {opportunity.notes && (
               <div className="pt-2">
@@ -498,7 +526,7 @@ export const OpportunityDrawer: React.FC<OpportunityDrawerProps> = ({
                           onClick={() => handleRemoveParticipant(p.uid)}
                           title={`Remove ${p.name}`}
                           aria-label={`Remove ${p.name}`}
-                          className="p-2 text-stone-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
+                          className="min-h-[38px] min-w-[38px] flex items-center justify-center text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
                         >
                           <UserMinus className="w-4 h-4" />
                         </button>

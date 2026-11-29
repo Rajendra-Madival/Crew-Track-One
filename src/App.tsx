@@ -4,9 +4,10 @@ import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/fir
 import {
   Bell,
   CalendarDays,
-  Coins,
+  ChevronDown,
   Download,
-  FolderGit2,
+  HelpCircle,
+  History,
   Home,
   LayoutGrid,
   List,
@@ -15,14 +16,19 @@ import {
   Plus,
   PlusCircle,
   Search,
+  SlidersHorizontal,
   Sparkles,
+  Users,
 } from 'lucide-react';
 import { AuthGate } from './components/AuthGate';
 import { BrandLogo } from './components/BrandLogo';
 import { CatGuideModal } from './components/CatGuideModal';
+import { ChangeLogView } from './components/ChangeLogView';
+import { CommandPalette } from './components/CommandPalette';
 import { DashboardHome } from './components/DashboardHome';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandingPage } from './components/LandingPage';
+import { LogbookView } from './components/LogbookView';
 import { MetricsStrip } from './components/MetricsStrip';
 import { NotificationCenter } from './components/NotificationCenter';
 import { OpportunityCalendar } from './components/OpportunityCalendar';
@@ -56,12 +62,14 @@ import {
   type ViewMode,
 } from './lib/router';
 import {
+  deleteLogbookEntry,
   deleteOpportunity,
   deleteTeamNote,
   deleteTeamResource,
   ensureUserProfile,
   fetchUserTeams,
   regenerateInviteCode,
+  saveLogbookEntry,
   saveOpportunity,
   saveTeamNote,
   saveTeamResource,
@@ -79,6 +87,8 @@ import {
   STATUS_LABELS,
   type AppNotification,
   type CurrencyCode,
+  type LogbookEntry,
+  type LogbookEntryInput,
   type Opportunity,
   type OpportunityInput,
   type OpportunityParticipant,
@@ -106,10 +116,12 @@ function WorkspaceApp() {
   const [resources, setResources] = useState<TeamResource[]>([]);
   const [activities, setActivities] = useState<TeamActivity[]>([]);
   const [notes, setNotes] = useState<TeamNote[]>([]);
+  const [logbookEntries, setLogbookEntries] = useState<LogbookEntry[]>([]);
   const [dataLoading, setDataLoading] = useState(false);
   const [resourcesLoading, setResourcesLoading] = useState(false);
   const [activitiesLoading, setActivitiesLoading] = useState(false);
   const [notesLoading, setNotesLoading] = useState(false);
+  const [logbookLoading, setLogbookLoading] = useState(false);
 
   const { route, navigate } = useAppRouter();
   const activeTab = route.tab;
@@ -129,7 +141,11 @@ function WorkspaceApp() {
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [teamSwitchOpen, setTeamSwitchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (route.kind === 'tab') {
@@ -148,6 +164,52 @@ function WorkspaceApp() {
       navigate('/dashboard', { replace: true });
     }
   }, [user, activeTeam, route.kind, navigate]);
+
+  // Global Cmd/Ctrl+K or '/' command palette shortcut (Jakob's Law)
+  useEffect(() => {
+    if (!user || !activeTeam) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setAccountMenuOpen(false);
+        setCommandOpen((prev) => !prev);
+      } else if (
+        e.key === '/' &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement) &&
+        !(e.target instanceof HTMLSelectElement) &&
+        !(e.target instanceof HTMLElement && e.target.isContentEditable)
+      ) {
+        e.preventDefault();
+        setAccountMenuOpen(false);
+        setCommandOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [user, activeTeam]);
+
+  // Close account dropdown on outside click or Escape
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const handlePointer = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAccountMenuOpen(false);
+    };
+    window.addEventListener('mousedown', handlePointer);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('mousedown', handlePointer);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [accountMenuOpen]);
 
   const setActiveTab = (tab: SidebarTab, queryOverride?: Partial<OpportunityQueryState>) => {
     const search = queryOverride ? buildOpportunitySearch(queryOverride) : '';
@@ -204,6 +266,7 @@ function WorkspaceApp() {
         setResources([]);
         setActivities([]);
         setNotes([]);
+        setLogbookEntries([]);
         setAuthLoading(false);
         return;
       }
@@ -233,6 +296,7 @@ function WorkspaceApp() {
       setResources([]);
       setActivities([]);
       setNotes([]);
+      setLogbookEntries([]);
       return;
     }
 
@@ -241,12 +305,14 @@ function WorkspaceApp() {
     setResourcesLoading(true);
     setActivitiesLoading(true);
     setNotesLoading(true);
+    setLogbookLoading(true);
     const teamPath = `teams/${activeTeamId}`;
     const membersPath = `teams/${activeTeamId}/members`;
     const oppsPath = `teams/${activeTeamId}/opportunities`;
     const resourcesPath = `teams/${activeTeamId}/resources`;
     const activitiesPath = `teams/${activeTeamId}/activities`;
     const notesPath = `teams/${activeTeamId}/notes`;
+    const logbookPath = `teams/${activeTeamId}/logbook`;
 
     const unsubTeam = onSnapshot(
       doc(db, 'teams', activeTeamId),
@@ -321,6 +387,19 @@ function WorkspaceApp() {
       (error) => handleFirestoreError(error, OperationType.LIST, notesPath),
     );
 
+    const unsubLogbook = onSnapshot(
+      query(
+        collection(db, 'teams', activeTeamId, 'logbook'),
+        orderBy('dayNumber', 'asc'),
+      ),
+      (snap) => {
+        const list = snap.docs.map((d) => d.data() as LogbookEntry);
+        setLogbookEntries(list);
+        setLogbookLoading(false);
+      },
+      (error) => handleFirestoreError(error, OperationType.LIST, logbookPath),
+    );
+
     return () => {
       unsubTeam();
       unsubMembers();
@@ -328,6 +407,7 @@ function WorkspaceApp() {
       unsubResources();
       unsubActivities();
       unsubNotes();
+      unsubLogbook();
     };
   }, [user, activeTeamId]);
 
@@ -467,9 +547,10 @@ function WorkspaceApp() {
       }).length,
       pendingPayments,
       resources: resources.length,
+      logbook: logbookEntries.length,
       members: members.length,
     };
-  }, [opportunities, members, resources]);
+  }, [opportunities, members, resources, logbookEntries]);
 
   const filteredOpportunities = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -864,11 +945,26 @@ function WorkspaceApp() {
     });
   };
 
+  const handleSaveLogbookEntry = async (
+    input: LogbookEntryInput,
+    existing?: LogbookEntry,
+  ) => {
+    await saveLogbookEntry(activeTeam.id, user, input, existing);
+  };
+
+  const handleDeleteLogbookEntry = async (entry: LogbookEntry) => {
+    await deleteLogbookEntry(activeTeam.id, entry.id, {
+      dayNumber: entry.dayNumber,
+      title: entry.title,
+    });
+  };
+
   const topTabs: Array<{ id: SidebarTab; label: string }> = [
     { id: 'dashboard', label: 'Overview' },
     { id: 'overview', label: 'Opportunities' },
     { id: 'payments', label: 'Payments' },
     { id: 'resources', label: 'Resources' },
+    { id: 'logbook', label: 'Logbook' },
     { id: 'team', label: 'Team' },
   ];
 
@@ -936,25 +1032,22 @@ function WorkspaceApp() {
             })}
           </nav>
 
-          {/* Zone 3: AI Skill Match + Alerts + Workspace Actions */}
+          {/* Zone 3: Familiar Compact Utility Zone (Search, Alerts, Workspace & Account Menu) */}
           <div className="flex items-center gap-2 shrink-0">
-            <a
-              href={TAB_TO_PATH.matches}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                e.preventDefault();
-                setActiveTab('matches');
-              }}
-              title="Find skill-matched hackathons and internships"
-              className={`hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-medium rounded-xl border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                activeTab === 'matches'
-                  ? 'bg-stone-900 text-white border-stone-900'
-                  : 'bg-white text-stone-700 border-stone-200/80 hover:bg-stone-50 hover:text-stone-900'
-              }`}
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-label="Quick search and commands (Cmd+K)"
+              className="hidden sm:inline-flex items-center justify-between gap-3 min-h-[40px] px-3 text-xs text-stone-500 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 hover:text-stone-900 transition-colors cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#F25C2A]" />
-              Skill Match
-            </a>
+              <span className="inline-flex items-center gap-1.5">
+                <Search className="w-3.5 h-3.5 text-stone-500" />
+                <span>Quick jump...</span>
+              </span>
+              <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-mono text-stone-500 bg-stone-100 rounded border border-stone-200/80">
+                ⌘K
+              </kbd>
+            </button>
 
             <button
               type="button"
@@ -970,24 +1063,13 @@ function WorkspaceApp() {
               )}
             </button>
 
-            {teams.length > 1 ? (
-              <select
-                aria-label="Switch active team"
-                value={activeTeam.id}
-                onChange={(e) => handleSwitchTeam(e.target.value)}
-                className="hidden sm:block text-xs font-medium text-stone-800 bg-white border border-stone-200/80 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stone-900 max-w-[155px] min-h-[40px]"
-              >
-                {teams.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
+            <div className="relative" ref={accountMenuRef}>
               <button
                 type="button"
-                onClick={() => setActiveTab('team')}
-                className="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
+                aria-expanded={accountMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setAccountMenuOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
               >
                 {user.photoURL ? (
                   <img
@@ -1001,31 +1083,135 @@ function WorkspaceApp() {
                     {(user.displayName || 'U').slice(0, 1).toUpperCase()}
                   </span>
                 )}
-                <span className="text-xs font-medium text-stone-800 max-w-[110px] truncate">
+                <span className="hidden sm:inline text-xs font-medium text-stone-800 max-w-[115px] truncate">
                   {activeTeam.name}
                 </span>
+                <ChevronDown className="w-3.5 h-3.5 text-stone-500 shrink-0" />
               </button>
-            )}
 
-            <button
-              type="button"
-              title="Create or join another team"
-              aria-label="Create or join another team"
-              onClick={() => setTeamSwitchOpen(true)}
-              className="hidden lg:inline-flex min-h-[40px] min-w-[40px] items-center justify-center text-stone-600 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 hover:text-stone-900 transition-colors cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-            </button>
+              {accountMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Workspace and account menu"
+                  className="absolute right-0 mt-2 w-64 bg-white border border-stone-200 rounded-2xl shadow-xl py-2 z-40"
+                >
+                  <div className="px-4 py-2.5 border-b border-stone-100">
+                    <p className="text-xs font-semibold text-stone-900 truncate">
+                      {user.displayName || 'Teammate'}
+                    </p>
+                    <p className="text-[11px] text-stone-500 truncate">{user.email}</p>
+                  </div>
 
-            <button
-              type="button"
-              title="Sign out"
-              aria-label="Sign out"
-              onClick={() => signOut(auth)}
-              className="hidden lg:inline-flex min-h-[40px] min-w-[40px] items-center justify-center text-stone-600 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 hover:text-stone-900 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+                  {teams.length > 1 && (
+                    <div className="px-3 py-2 border-b border-stone-100 space-y-1">
+                      <label
+                        htmlFor="account-menu-team-select"
+                        className="block px-1 text-[11px] font-medium text-stone-500"
+                      >
+                        Active Team
+                      </label>
+                      <select
+                        id="account-menu-team-select"
+                        value={activeTeam.id}
+                        onChange={(e) => {
+                          void handleSwitchTeam(e.target.value);
+                          setAccountMenuOpen(false);
+                        }}
+                        className="w-full text-xs font-medium text-stone-900 bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-stone-900"
+                      >
+                        {teams.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="py-1 px-1.5 space-y-0.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setActiveTab('matches');
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 hover:text-stone-900 rounded-xl cursor-pointer min-h-[38px]"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#F25C2A]" />
+                      AI Skill Match
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setActiveTab('team');
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 hover:text-stone-900 rounded-xl cursor-pointer min-h-[38px]"
+                    >
+                      <Users className="w-3.5 h-3.5 text-stone-500" />
+                      Team &amp; Roster
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setTeamSwitchOpen(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 hover:text-stone-900 rounded-xl cursor-pointer min-h-[38px]"
+                    >
+                      <PlusCircle className="w-3.5 h-3.5 text-stone-500" />
+                      Create or Join Team
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setActiveTab('changelog');
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 hover:text-stone-900 rounded-xl cursor-pointer min-h-[38px]"
+                    >
+                      <History className="w-3.5 h-3.5 text-stone-500" />
+                      ChangeLogs &amp; Docs
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        window.dispatchEvent(new CustomEvent('crewtrack:open-guide'));
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 hover:text-stone-900 rounded-xl cursor-pointer min-h-[38px]"
+                    >
+                      <HelpCircle className="w-3.5 h-3.5 text-stone-500" />
+                      Workspace Welcome Tour
+                    </button>
+                  </div>
+
+                  <div className="pt-1 mt-1 border-t border-stone-100 px-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        void signOut(auth);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 rounded-xl cursor-pointer min-h-[38px]"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -1130,6 +1316,15 @@ function WorkspaceApp() {
               onTogglePinned={handleToggleResourcePinned}
               onDeleteResource={handleDeleteResource}
             />
+          ) : activeTab === 'logbook' ? (
+            <LogbookView
+              entries={logbookEntries}
+              loading={logbookLoading}
+              onSaveEntry={handleSaveLogbookEntry}
+              onDeleteEntry={handleDeleteLogbookEntry}
+            />
+          ) : activeTab === 'changelog' ? (
+            <ChangeLogView />
           ) : activeTab === 'team' ? (
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -1188,10 +1383,10 @@ function WorkspaceApp() {
                   <button
                     type="button"
                     onClick={() => setImportModalOpen(true)}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
                   >
                     <Download className="w-4 h-4 text-stone-600" />
-                    Import Unstop / Devpost
+                    Import
                   </button>
 
                   <button
@@ -1201,7 +1396,7 @@ function WorkspaceApp() {
                       setDraftOpp(null);
                       setModalOpen(true);
                     }}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#F25C2A] rounded-xl hover:bg-[#e05222] shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
                   >
                     <Plus className="w-4 h-4" />
                     Add Opportunity
@@ -1209,7 +1404,7 @@ function WorkspaceApp() {
                 </div>
               </div>
 
-              {/* Opportunity Scope Quick Switcher */}
+              {/* Opportunity Scope Quick Switcher + View Mode (Law of Proximity) */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div
                   role="tablist"
@@ -1232,7 +1427,7 @@ function WorkspaceApp() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setActiveTab(scope.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
                           active
                             ? 'bg-stone-900 text-white'
                             : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
@@ -1250,98 +1445,12 @@ function WorkspaceApp() {
                     );
                   })}
                 </div>
-              </div>
 
-              <MetricsStrip
-                opportunities={opportunities}
-                defaultCurrency={activeTeam.currency}
-              />
-
-              {/* Dropdown Filter Bar */}
-              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 flex-1">
-                  <div className="relative sm:col-span-2 lg:flex-1 lg:min-w-[200px] lg:max-w-xs">
-                    <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search events, organizers, teammates..."
-                      className="w-full pl-9 pr-3 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
-                    />
-                  </div>
-
-                  <select
-                    aria-label="Filter by stage"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-3 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
-                  >
-                    <option value="active">Stage: All Active</option>
-                    <option value="all">Stage: Include Archived</option>
-                    {Object.entries(STATUS_LABELS).map(([val, label]) => (
-                      <option key={val} value={val}>
-                        Stage: {label}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    aria-label="Filter by deadline urgency"
-                    value={urgencyFilter}
-                    onChange={(e) => setUrgencyFilter(e.target.value)}
-                    className="px-3 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
-                  >
-                    <option value="all">Deadline: Any</option>
-                    <option value="today">Closes Today</option>
-                    <option value="48h">Next 48 Hours</option>
-                    <option value="7d">Next 7 Days</option>
-                    <option value="overdue">Overdue</option>
-                  </select>
-
-                  <select
-                    aria-label="Filter by fee status"
-                    value={feeFilter}
-                    onChange={(e) => setFeeFilter(e.target.value)}
-                    className="px-3 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
-                  >
-                    <option value="all">Fees: All</option>
-                    <option value="free">Free Only</option>
-                    <option value="paid-events">Paid Events</option>
-                    <option value="pending">Has Pending Payments</option>
-                  </select>
-
-                  <select
-                    aria-label="Filter by teammate"
-                    value={memberFilter}
-                    onChange={(e) => setMemberFilter(e.target.value)}
-                    className="px-3 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
-                  >
-                    <option value="all">Teammate: All</option>
-                    {members.map((m) => (
-                      <option key={m.uid} value={m.uid}>
-                        {m.displayName}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    aria-label="Sort opportunities"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as 'deadline' | 'updated' | 'fee')}
-                    className="px-3 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[40px]"
-                  >
-                    <option value="deadline">Sort: Last Date (Soonest)</option>
-                    <option value="fee">Sort: Highest Fee</option>
-                    <option value="updated">Sort: Recently Updated</option>
-                  </select>
-                </div>
-
-                <div className="inline-flex items-center p-1 bg-stone-100 border border-stone-200/70 rounded-xl self-start xl:self-auto shrink-0">
+                <div className="inline-flex items-center p-1 bg-stone-100 border border-stone-200/70 rounded-xl shrink-0">
                   <button
                     type="button"
                     onClick={() => setViewMode('table')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
                       viewMode === 'table'
                         ? 'bg-white text-stone-900 shadow-xs'
                         : 'text-stone-600 hover:text-stone-900'
@@ -1353,7 +1462,7 @@ function WorkspaceApp() {
                   <button
                     type="button"
                     onClick={() => setViewMode('cards')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
                       viewMode === 'cards'
                         ? 'bg-white text-stone-900 shadow-xs'
                         : 'text-stone-600 hover:text-stone-900'
@@ -1365,7 +1474,7 @@ function WorkspaceApp() {
                   <button
                     type="button"
                     onClick={() => setViewMode('calendar')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
                       viewMode === 'calendar'
                         ? 'bg-white text-stone-900 shadow-xs'
                         : 'text-stone-600 hover:text-stone-900'
@@ -1376,6 +1485,141 @@ function WorkspaceApp() {
                   </button>
                 </div>
               </div>
+
+              <MetricsStrip
+                opportunities={opportunities}
+                defaultCurrency={activeTeam.currency}
+              />
+
+              {/* Streamlined Filter Bar (Hick's Law: 3 primary controls upfront, secondary filters expandable) */}
+              {(() => {
+                const secondaryFilterCount =
+                  (statusFilter !== 'active' ? 1 : 0) +
+                  (feeFilter !== 'all' ? 1 : 0) +
+                  (memberFilter !== 'all' ? 1 : 0);
+                const filtersExpanded = showMoreFilters || secondaryFilterCount > 0;
+
+                return (
+                  <div className="space-y-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                      <div className="relative flex-1 sm:max-w-sm">
+                        <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="search"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="Search events, organizers, teammates..."
+                          className="w-full pl-10 pr-3 py-2 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[42px]"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <select
+                          aria-label="Filter by deadline urgency"
+                          value={urgencyFilter}
+                          onChange={(e) => setUrgencyFilter(e.target.value)}
+                          className="px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[42px]"
+                        >
+                          <option value="all">Deadline: Any</option>
+                          <option value="today">Closes Today</option>
+                          <option value="48h">Next 48 Hours</option>
+                          <option value="7d">Next 7 Days</option>
+                          <option value="overdue">Overdue</option>
+                        </select>
+
+                        <select
+                          aria-label="Sort opportunities"
+                          value={sortBy}
+                          onChange={(e) => setSortBy(e.target.value as 'deadline' | 'updated' | 'fee')}
+                          className="px-3.5 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[42px]"
+                        >
+                          <option value="deadline">Sort: Soonest Deadline</option>
+                          <option value="fee">Sort: Highest Fee</option>
+                          <option value="updated">Sort: Recently Updated</option>
+                        </select>
+
+                        <button
+                          type="button"
+                          aria-expanded={filtersExpanded}
+                          onClick={() => setShowMoreFilters((prev) => !prev)}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border transition-colors cursor-pointer min-h-[42px] whitespace-nowrap shrink-0 ${
+                            filtersExpanded || secondaryFilterCount > 0
+                              ? 'bg-stone-900 text-white border-stone-900'
+                              : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
+                          }`}
+                        >
+                          <SlidersHorizontal className="w-3.5 h-3.5" />
+                          <span>More Filters</span>
+                          {secondaryFilterCount > 0 && (
+                            <span className="font-mono tabular-nums text-[#F25C2A]">
+                              {secondaryFilterCount}
+                            </span>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {filtersExpanded && (
+                      <div className="p-3 bg-white border border-stone-200/80 rounded-xl flex flex-wrap items-center gap-2.5">
+                        <select
+                          aria-label="Filter by stage"
+                          value={statusFilter}
+                          onChange={(e) => setStatusFilter(e.target.value)}
+                          className="px-3 py-2 text-xs font-medium text-stone-700 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[38px]"
+                        >
+                          <option value="active">Stage: All Active</option>
+                          <option value="all">Stage: Include Archived</option>
+                          {Object.entries(STATUS_LABELS).map(([val, label]) => (
+                            <option key={val} value={val}>
+                              Stage: {label}
+                            </option>
+                          ))}
+                        </select>
+
+                        <select
+                          aria-label="Filter by fee status"
+                          value={feeFilter}
+                          onChange={(e) => setFeeFilter(e.target.value)}
+                          className="px-3 py-2 text-xs font-medium text-stone-700 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[38px]"
+                        >
+                          <option value="all">Fees: All</option>
+                          <option value="free">Free Only</option>
+                          <option value="paid-events">Paid Events</option>
+                          <option value="pending">Has Pending Payments</option>
+                        </select>
+
+                        <select
+                          aria-label="Filter by teammate"
+                          value={memberFilter}
+                          onChange={(e) => setMemberFilter(e.target.value)}
+                          className="px-3 py-2 text-xs font-medium text-stone-700 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900 min-h-[38px]"
+                        >
+                          <option value="all">Teammate: All</option>
+                          {members.map((m) => (
+                            <option key={m.uid} value={m.uid}>
+                              {m.displayName}
+                            </option>
+                          ))}
+                        </select>
+
+                        {secondaryFilterCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateQuery({ status: 'active', fee: 'all', member: 'all' });
+                              setShowMoreFilters(false);
+                            }}
+                            className="px-3 py-2 text-xs font-medium text-stone-600 hover:text-stone-900 cursor-pointer min-h-[38px]"
+                          >
+                            Reset extra filters
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
 
               {dataLoading ? (
                 <div className="bg-white border border-stone-200/80 rounded-2xl divide-y divide-stone-200">
@@ -1410,7 +1654,7 @@ function WorkspaceApp() {
                         setDraftOpp(null);
                         setModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer min-h-[40px]"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-[#F25C2A] rounded-xl hover:bg-[#e05222] shadow-xs transition-colors cursor-pointer min-h-[44px]"
                     >
                       <Plus className="w-4 h-4" />
                       Add Opportunity
@@ -1419,7 +1663,7 @@ function WorkspaceApp() {
                     <button
                       type="button"
                       onClick={() => setImportModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[44px]"
                     >
                       <Download className="w-4 h-4 text-stone-600" />
                       Import Unstop / Devpost
@@ -1460,10 +1704,10 @@ function WorkspaceApp() {
         </main>
       </div>
 
-      {/* Mobile Fixed Bottom Navigation Bar */}
+      {/* Mobile Fixed Bottom Navigation Bar (Jakob's Law + Fitts's Law: Home, Events, +Add, Search, More) */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 grid grid-cols-5 h-15"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 grid grid-cols-5 h-16 px-1"
       >
         <a
           href={TAB_TO_PATH.dashboard}
@@ -1472,7 +1716,7 @@ function WorkspaceApp() {
             e.preventDefault();
             setActiveTab('dashboard');
           }}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium min-h-[44px] ${
             activeTab === 'dashboard' ? 'text-[#F25C2A]' : 'text-stone-600'
           }`}
         >
@@ -1487,7 +1731,7 @@ function WorkspaceApp() {
             e.preventDefault();
             setActiveTab('overview');
           }}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium min-h-[44px] ${
             isEventsTab ? 'text-[#F25C2A]' : 'text-stone-600'
           }`}
         >
@@ -1495,51 +1739,61 @@ function WorkspaceApp() {
           <span>Events</span>
         </a>
 
-        <a
-          href={TAB_TO_PATH.matches}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            setActiveTab('matches');
+        <button
+          type="button"
+          onClick={() => {
+            setEditingOpp(null);
+            setDraftOpp(null);
+            setModalOpen(true);
           }}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            activeTab === 'matches' ? 'text-[#F25C2A]' : 'text-stone-600'
-          }`}
+          aria-label="Add opportunity"
+          className="flex items-center justify-center cursor-pointer"
         >
-          <Sparkles className="w-4 h-4" />
-          <span>Match</span>
-        </a>
+          <span className="w-12 h-11 rounded-2xl bg-[#F25C2A] hover:bg-[#e05222] text-white shadow-sm flex items-center justify-center transition-colors">
+            <Plus className="w-5 h-5" />
+          </span>
+        </button>
 
-        <a
-          href={TAB_TO_PATH.payments}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            setActiveTab('payments');
-          }}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            activeTab === 'payments' ? 'text-[#F25C2A]' : 'text-stone-600'
-          }`}
+        <button
+          type="button"
+          onClick={() => setCommandOpen(true)}
+          className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-stone-600 min-h-[44px] cursor-pointer"
         >
-          <Coins className="w-4 h-4" />
-          <span>Payments</span>
-        </a>
+          <Search className="w-4 h-4" />
+          <span>Search</span>
+        </button>
 
-        <a
-          href={TAB_TO_PATH.resources}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            setActiveTab('resources');
-          }}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            activeTab === 'resources' ? 'text-[#F25C2A]' : 'text-stone-600'
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium min-h-[44px] cursor-pointer ${
+            activeTab === 'payments' ||
+            activeTab === 'resources' ||
+            activeTab === 'logbook' ||
+            activeTab === 'matches' ||
+            activeTab === 'team'
+              ? 'text-[#F25C2A]'
+              : 'text-stone-600'
           }`}
         >
-          <FolderGit2 className="w-4 h-4" />
-          <span>Resources</span>
-        </a>
+          <Menu className="w-4 h-4" />
+          <span>More</span>
+        </button>
       </nav>
+
+      <CommandPalette
+        isOpen={commandOpen}
+        opportunities={opportunities}
+        onClose={() => setCommandOpen(false)}
+        onSelectTab={setActiveTab}
+        onSelectOpp={(opp) => setSelectedOppId(opp.id)}
+        onAddOpportunity={() => {
+          setEditingOpp(null);
+          setDraftOpp(null);
+          setModalOpen(true);
+        }}
+        onImportOpportunities={() => setImportModalOpen(true)}
+      />
 
       <NotificationCenter
         isOpen={notifOpen}

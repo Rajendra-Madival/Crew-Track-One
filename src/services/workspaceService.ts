@@ -12,6 +12,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { formatDayBadge, sanitizeLogbookEntryInput } from '../lib/logbookUtils';
 import { sanitizeOpportunityInput, sanitizeParticipants } from '../lib/opportunityUtils';
 import {
   BLUEPRINT_LIMITS,
@@ -21,6 +22,8 @@ import {
   type ActivityTargetType,
   type ActivityType,
   type CurrencyCode,
+  type LogbookEntry,
+  type LogbookEntryInput,
   type NoteCategory,
   type Opportunity,
   type OpportunityInput,
@@ -1003,3 +1006,93 @@ export async function seedSampleOpportunities(
     await saveOpportunity(teamId, user.uid, sample);
   }
 }
+
+export async function saveLogbookEntry(
+  teamId: string,
+  user: User,
+  rawInput: LogbookEntryInput,
+  existingEntry?: LogbookEntry,
+): Promise<string> {
+  const clean = sanitizeLogbookEntryInput(rawInput);
+
+  if (existingEntry) {
+    const path = `teams/${teamId}/logbook/${existingEntry.id}`;
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'teams', teamId, 'logbook', existingEntry.id), {
+      ...clean,
+      updatedAt: serverTimestamp(),
+    });
+    appendActivityToBatch(batch, teamId, {
+      type: 'logbook_updated',
+      targetType: 'logbook',
+      targetId: existingEntry.id,
+      targetTitle: `${formatDayBadge(clean.dayNumber)} — ${clean.title}`,
+      detail: `${clean.features.length} ${clean.features.length === 1 ? 'feature' : 'features'} · ${clean.phase}`,
+      fallbackUid: user.uid,
+    });
+    try {
+      await batch.commit();
+      return existingEntry.id;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  } else {
+    const entryId = generateId('log');
+    const path = `teams/${teamId}/logbook/${entryId}`;
+    const authorName = (
+      user.displayName ||
+      user.email?.split('@')[0] ||
+      'Teammate'
+    ).slice(0, BLUEPRINT_LIMITS.DISPLAY_NAME_MAX);
+
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'teams', teamId, 'logbook', entryId), {
+      id: entryId,
+      teamId,
+      ...clean,
+      authorUid: user.uid,
+      authorName,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    appendActivityToBatch(batch, teamId, {
+      type: 'logbook_added',
+      targetType: 'logbook',
+      targetId: entryId,
+      targetTitle: `${formatDayBadge(clean.dayNumber)} — ${clean.title}`,
+      detail: `${clean.features.length} ${clean.features.length === 1 ? 'feature' : 'features'} · ${clean.phase}`,
+      fallbackUid: user.uid,
+    });
+    try {
+      await batch.commit();
+      return entryId;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, path);
+    }
+  }
+}
+
+export async function deleteLogbookEntry(
+  teamId: string,
+  entryId: string,
+  context?: { dayNumber?: number; title?: string },
+): Promise<void> {
+  const path = `teams/${teamId}/logbook/${entryId}`;
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'teams', teamId, 'logbook', entryId));
+  appendActivityToBatch(batch, teamId, {
+    type: 'logbook_deleted',
+    targetType: 'logbook',
+    targetId: entryId,
+    targetTitle: context?.dayNumber
+      ? `${formatDayBadge(context.dayNumber)}${context.title ? ` — ${context.title}` : ''}`
+      : context?.title || 'Logbook entry',
+    detail: 'Removed from Development Logbook',
+  });
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+

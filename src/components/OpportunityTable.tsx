@@ -96,7 +96,7 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
           role="switch"
           aria-checked={quickSort}
           onClick={() => setQuickSort((prev) => !prev)}
-          className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-xl border transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px] ${
             quickSort
               ? 'bg-stone-900 text-white border-stone-900'
               : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50 hover:text-stone-900'
@@ -247,7 +247,7 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
                           onClick={() => downloadOpportunityIcs(opp, 'all')}
                           title="Export deadline & dates (.ics)"
                           aria-label={`Export ${opp.title} to calendar`}
-                          className="inline-flex items-center justify-center p-1.5 text-stone-500 hover:text-[#F25C2A] rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center text-stone-500 hover:text-[#F25C2A] rounded-xl hover:bg-stone-100 transition-colors cursor-pointer"
                         >
                           <CalendarPlus className="w-4 h-4" />
                         </button>
@@ -258,7 +258,7 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Open ${opp.title} link`}
-                          className="inline-flex items-center justify-center p-1.5 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors"
+                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-xl hover:bg-stone-100 transition-colors"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </a>
@@ -330,7 +330,7 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
                   onChange={(e) =>
                     onStatusChange(opp.id, e.target.value as OpportunityStatus)
                   }
-                  className="text-xs font-medium text-stone-800 bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 min-h-[34px] focus:outline-none focus:ring-2 focus:ring-stone-900"
+                  className="text-xs font-medium text-stone-800 bg-white border border-stone-200 rounded-xl px-3 py-2 min-h-[42px] focus:outline-none focus:ring-2 focus:ring-stone-900"
                 >
                   {Object.entries(STATUS_LABELS).map(([val, label]) => (
                     <option key={val} value={val}>
@@ -339,14 +339,14 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
                   ))}
                 </select>
 
-                <div className="inline-flex items-center gap-1">
+                <div className="inline-flex items-center gap-1.5">
                   {getCalendarTargets(opp).hasAnyDate && (
                     <button
                       type="button"
                       onClick={() => downloadOpportunityIcs(opp, 'all')}
                       title="Export deadline & dates (.ics)"
                       aria-label={`Export ${opp.title} to calendar`}
-                      className="inline-flex items-center justify-center p-2 text-stone-500 hover:text-[#F25C2A] rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                      className="min-h-[42px] min-w-[42px] inline-flex items-center justify-center text-stone-500 hover:text-[#F25C2A] rounded-xl hover:bg-stone-100 transition-colors cursor-pointer"
                     >
                       <CalendarPlus className="w-4 h-4" />
                     </button>
@@ -357,7 +357,7 @@ export const OpportunityTable: React.FC<OpportunityTableProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Open ${opp.title} link`}
-                      className="inline-flex items-center justify-center p-2 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors"
+                      className="min-h-[42px] min-w-[42px] inline-flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-xl hover:bg-stone-100 transition-colors"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </a>

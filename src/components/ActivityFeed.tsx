@@ -3,6 +3,7 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   Activity,
   ArrowUpRight,
+  BookOpenText,
   ChevronDown,
   ChevronUp,
   Coins,
@@ -105,6 +106,12 @@ function getActionVerb(type: ActivityType): string {
       return 'updated';
     case 'note_deleted':
       return 'removed';
+    case 'logbook_added':
+      return 'logged';
+    case 'logbook_updated':
+      return 'updated logbook';
+    case 'logbook_deleted':
+      return 'removed logbook';
     default:
       return 'updated';
   }
@@ -112,6 +119,7 @@ function getActionVerb(type: ActivityType): string {
 
 function getCategoryLabel(item: TeamActivity): string {
   if (item.targetType === 'payment' || item.type === 'payment_updated') return 'Payment';
+  if (item.targetType === 'logbook' || item.type.startsWith('logbook_')) return 'Logbook';
   if (item.targetType === 'note' || item.type.startsWith('note_')) return 'Note';
   if (item.targetType === 'resource' || item.type.startsWith('resource_')) return 'Resource';
   if (item.type === 'status_changed') return 'Stage';
@@ -144,6 +152,12 @@ function getActivityVisual(type: ActivityType): {
         icon: <StickyNote className="w-4 h-4" />,
         wellClass: 'bg-stone-100 text-stone-700',
       };
+    case 'logbook_added':
+    case 'logbook_updated':
+      return {
+        icon: <BookOpenText className="w-4 h-4" />,
+        wellClass: 'bg-[#F25C2A]/10 text-[#F25C2A]',
+      };
     case 'resource_added':
       return {
         icon: <FolderGit2 className="w-4 h-4" />,
@@ -157,6 +171,7 @@ function getActivityVisual(type: ActivityType): {
     case 'opportunity_deleted':
     case 'resource_deleted':
     case 'note_deleted':
+    case 'logbook_deleted':
       return {
         icon: <Trash2 className="w-4 h-4" />,
         wellClass: 'bg-stone-100 text-stone-500',
@@ -329,6 +344,12 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
   ];
 
   const handleItemClick = (item: TeamActivity) => {
+    if (item.targetType === 'logbook') {
+      if (item.type !== 'logbook_deleted') {
+        onNavigateTab('logbook');
+      }
+      return;
+    }
     if (item.targetType === 'resource') {
       if (resourceMap.has(item.targetId) || item.type !== 'resource_deleted') {
         onNavigateTab('resources');
@@ -464,6 +485,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                 const tsMs = getTimestampMs(item.createdAt);
                 const exactStamp = formatExactDateTime(tsMs);
                 const canOpen =
+                  (item.targetType === 'logbook' && item.type !== 'logbook_deleted') ||
                   (item.targetType === 'resource' && item.type !== 'resource_deleted') ||
                   (item.targetType === 'note' && item.type !== 'note_deleted') ||
                   Boolean(oppMap.get(item.targetId)) ||

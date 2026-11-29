@@ -8,7 +8,6 @@ import { CURRENCY_META, SPECIALTY_SUGGESTIONS, type CurrencyCode } from '../type
 import { BrandLogo } from './BrandLogo';
 import { DropdownWithCustom } from './DropdownWithCustom';
 import { LandingPage } from './LandingPage';
-import { CatGuideModal } from './CatGuideModal';
 
 interface AuthGateProps {
   user: User | null;
@@ -242,7 +241,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-60 transition-colors cursor-pointer min-h-[40px]"
+              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#F25C2A] hover:bg-[#e05222] rounded-xl disabled:opacity-60 transition-colors cursor-pointer min-h-[46px]"
             >
               {submitting
                 ? mode === 'create'

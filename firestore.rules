@@ -188,9 +188,10 @@ service cloud.firestore {
           'opportunity_added', 'opportunity_updated', 'opportunity_deleted',
           'status_changed', 'payment_updated',
           'resource_added', 'resource_updated', 'resource_deleted',
-          'note_added', 'note_updated', 'note_deleted'
+          'note_added', 'note_updated', 'note_deleted',
+          'logbook_added', 'logbook_updated', 'logbook_deleted'
         ]
-        && data.targetType in ['opportunity', 'resource', 'payment', 'note']
+        && data.targetType in ['opportunity', 'resource', 'payment', 'note', 'logbook']
         && data.targetId is string && data.targetId.size() <= 128 && data.targetId.matches('^[a-zA-Z0-9_\\-]*$')
         && data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 160
         && data.detail is string && data.detail.size() <= 240
@@ -213,6 +214,59 @@ service cloud.firestore {
         && data.category in ['meeting', 'brainstorm', 'general']
         && data.content is string && data.content.size() >= 1 && data.content.size() <= 1500
         && data.pinned is bool
+        && data.authorUid is string && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLogbookEntry(data, teamId, entryId) {
+      return data.keys().hasAll([
+          'id', 'teamId', 'dayNumber', 'date', 'phase', 'title', 'summary',
+          'status', 'sourceType', 'sourceRef', 'notes', 'features', 'attachments',
+          'authorUid', 'authorName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teamId', 'dayNumber', 'date', 'phase', 'title', 'summary',
+          'status', 'sourceType', 'sourceRef', 'notes', 'features', 'attachments',
+          'authorUid', 'authorName', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == entryId
+        && data.teamId is string && data.teamId == teamId
+        && data.dayNumber is int && data.dayNumber >= 1 && data.dayNumber <= 10000
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.phase is string && data.phase.size() >= 1 && data.phase.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() <= 600
+        && data.status in ['completed', 'in_progress', 'planned']
+        && data.sourceType in ['manual', 'github_draft']
+        && data.sourceRef is string && data.sourceRef.size() <= 240
+        && data.notes is string && data.notes.size() <= 2500
+        && data.features is list && data.features.size() >= 1 && data.features.size() <= 20
+        && (
+          data.features[0] is map
+          && data.features[0].keys().hasAll(['id', 'title', 'category', 'status', 'changes', 'technologies', 'bugsFixed', 'notes'])
+          && data.features[0].keys().hasOnly(['id', 'title', 'category', 'status', 'changes', 'technologies', 'bugsFixed', 'notes'])
+          && data.features[0].id is string && data.features[0].id.size() >= 1 && data.features[0].id.size() <= 64
+          && data.features[0].title is string && data.features[0].title.size() >= 1 && data.features[0].title.size() <= 160
+          && data.features[0].category in ['New Feature', 'Enhancement', 'Bug Fix', 'UI/UX', 'Backend', 'Database', 'Deployment', 'Research', 'Technical Decision']
+          && data.features[0].status in ['completed', 'in_progress', 'planned']
+          && data.features[0].changes is string && data.features[0].changes.size() <= 1500
+          && data.features[0].technologies is string && data.features[0].technologies.size() <= 300
+          && data.features[0].bugsFixed is string && data.features[0].bugsFixed.size() <= 1000
+          && data.features[0].notes is string && data.features[0].notes.size() <= 1000
+        )
+        && data.attachments is list && data.attachments.size() <= 3
+        && (data.attachments.size() == 0 || (
+          data.attachments[0] is map
+          && data.attachments[0].keys().hasAll(['id', 'label', 'url', 'kind'])
+          && data.attachments[0].keys().hasOnly(['id', 'label', 'url', 'kind'])
+          && data.attachments[0].id is string && data.attachments[0].id.size() >= 1 && data.attachments[0].id.size() <= 64
+          && data.attachments[0].label is string && data.attachments[0].label.size() <= 120
+          && data.attachments[0].url is string && data.attachments[0].url.size() >= 8 && data.attachments[0].url.size() <= 200000
+          && data.attachments[0].url.matches('^(https?://|data:image/(png|jpeg|webp);base64,).+')
+          && data.attachments[0].kind in ['url', 'upload']
+        ))
         && data.authorUid is string && isValidId(data.authorUid)
         && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
         && data.createdAt is timestamp
@@ -461,6 +515,38 @@ service cloud.firestore {
           && isValidId(noteId)
           && isTeamMember(teamId)
           && (isTeamAdmin(teamId) || existing().authorUid == request.auth.uid);
+      }
+
+      // 9. Development Logbook Subcollection (Team Admins & Members Can Edit)
+      match /logbook/{entryId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(entryId) && isTeamMember(teamId);
+        allow list: if isSignedIn() && isTeamMember(teamId);
+        allow create: if isVerified()
+          && isValidId(teamId)
+          && isValidId(entryId)
+          && isTeamMember(teamId)
+          && isValidLogbookEntry(incoming(), teamId, entryId)
+          && incoming().authorUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(teamId)
+          && isValidId(entryId)
+          && isTeamMember(teamId)
+          && isValidLogbookEntry(incoming(), teamId, entryId)
+          && incoming().id == existing().id
+          && incoming().teamId == existing().teamId
+          && incoming().authorUid == existing().authorUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'dayNumber', 'date', 'phase', 'title', 'summary', 'status',
+            'sourceType', 'sourceRef', 'notes', 'features', 'attachments', 'updatedAt'
+          ]);
+        allow delete: if isVerified()
+          && isValidId(teamId)
+          && isValidId(entryId)
+          && isTeamMember(teamId);
       }
     }
   }

@@ -265,31 +265,21 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {onOpenSkillMatch && (
-            <button
-              type="button"
-              onClick={onOpenSkillMatch}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
-            >
-              <Sparkles className="w-4 h-4 text-[#F25C2A]" />
-              AI Skill Match
-            </button>
-          )}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {onOpenImportModal && (
             <button
               type="button"
               onClick={onOpenImportModal}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200/80 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
             >
               <Download className="w-4 h-4 text-stone-600" />
-              Import Unstop / Devpost
+              Import
             </button>
           )}
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#F25C2A] rounded-xl hover:bg-[#e05222] shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
           >
             <Plus className="w-4 h-4" />
             Add Opportunity
@@ -307,11 +297,11 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
               Click Add Opportunity to log an event manually or auto-fill from a link, or import
               directly from Unstop and Devpost.
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={onOpenAddModal}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer min-h-[40px]"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#F25C2A] rounded-xl hover:bg-[#e05222] shadow-xs transition-colors cursor-pointer min-h-[44px]"
               >
                 <Plus className="w-4 h-4" />
                 Add Opportunity
@@ -320,19 +310,28 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                 <button
                   type="button"
                   onClick={onOpenImportModal}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[40px]"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[44px]"
                 >
                   <Download className="w-4 h-4 text-stone-600" />
-                  Import from Unstop / Devpost
+                  Import Unstop / Devpost
+                </button>
+              )}
+              {onOpenSkillMatch && (
+                <button
+                  type="button"
+                  onClick={onOpenSkillMatch}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer min-h-[44px]"
+                >
+                  <Sparkles className="w-4 h-4 text-[#F25C2A]" />
+                  AI Skill Match
                 </button>
               )}
               <button
                 type="button"
                 disabled={seeding}
                 onClick={onSeedSamples}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 disabled:opacity-60 transition-colors cursor-pointer min-h-[40px]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 disabled:opacity-60 transition-colors cursor-pointer min-h-[44px]"
               >
-                <Sparkles className="w-4 h-4 text-[#F25C2A]" />
                 {seeding ? 'Loading...' : 'Load 3 Starter Examples'}
               </button>
             </div>
@@ -385,14 +384,14 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('payments')}
-                  className="mt-4 w-full inline-flex items-center justify-center gap-1.5 py-2 px-3.5 text-xs font-medium text-stone-800 bg-stone-50 border border-stone-200/80 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer min-h-[38px]"
+                  className="mt-4 w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 text-xs font-medium text-stone-800 bg-stone-50 border border-stone-200/80 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer min-h-[40px]"
                 >
                   Monitor Payments
                   <ArrowRight className="w-3.5 h-3.5 text-stone-500" />
                 </button>
               </div>
 
-              <div>
+              <div className="pt-4 border-t border-stone-100">
                 <p className="text-xs font-medium text-stone-500 mb-2.5">
                   Tracked Categories · {activeOpps.length} total
                 </p>

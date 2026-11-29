@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { X } from 'lucide-react';
 import { createTeamWorkspace, joinTeamByInviteCode } from '../services/workspaceService';
@@ -25,6 +25,15 @@ export const TeamSwitchModal: React.FC<TeamSwitchModalProps> = ({
   const [specialty, setSpecialty] = useState('Full-Stack');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -160,7 +169,7 @@ export const TeamSwitchModal: React.FC<TeamSwitchModalProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 text-sm font-semibold text-white bg-stone-900 rounded-xl hover:bg-stone-800 disabled:opacity-60 cursor-pointer min-h-[40px]"
+            className="w-full py-2.5 text-sm font-semibold text-white bg-[#F25C2A] hover:bg-[#e05222] rounded-xl disabled:opacity-60 transition-colors cursor-pointer min-h-[44px]"
           >
             {submitting ? 'Working...' : mode === 'join' ? 'Join Workspace' : 'Create Workspace'}
           </button>

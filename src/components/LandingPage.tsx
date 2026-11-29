@@ -891,8 +891,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* Section 4: Minimal Documentation & ChangeLog Modal Trigger */}
         <section id="docs" className="bg-white border border-stone-200/80 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-xl">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#c94418] bg-[#F25C2A]/10 px-3 py-1 rounded-full">
-              <Sparkles className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#c94418]">
+              <Sparkles className="w-3.5 h-3.5 text-[#F25C2A]" />
               Documentation &amp; Release History
             </span>
             <h2 className="text-xl font-bold tracking-tight text-stone-900">

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { User } from 'firebase/auth';
 import {
+  BookOpenText,
   Briefcase,
   Clock,
   Coins,
@@ -13,6 +14,7 @@ import {
   Sparkles,
   Trophy,
   Users,
+  X,
 } from 'lucide-react';
 import { TAB_TO_PATH } from '../lib/router';
 import type { SidebarTab, TeamWorkspace } from '../types/tracker';
@@ -32,6 +34,7 @@ interface SidebarProps {
     urgent: number;
     pendingPayments: number;
     resources: number;
+    logbook: number;
     members: number;
   };
   user: User;
@@ -53,6 +56,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   onCloseMobile,
 }) => {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen, onCloseMobile]);
+
   const navItems: Array<{
     id: SidebarTab;
     label: string;
@@ -97,6 +109,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <FolderGit2 className="w-4 h-4 shrink-0" />,
     },
     {
+      id: 'logbook',
+      label: 'Dev Logbook',
+      count: counts.logbook,
+      icon: <BookOpenText className="w-4 h-4 shrink-0" />,
+    },
+    {
       id: 'matches',
       label: 'AI Skill Match',
       icon: <Sparkles className="w-4 h-4 shrink-0" />,
@@ -126,7 +144,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           />
           <div className="relative z-50 h-full w-72 bg-white border-r border-stone-200 flex flex-col">
             <div className="px-5 py-4 border-b border-stone-200 space-y-3">
-              <BrandLogo size="md" />
+              <div className="flex items-center justify-between gap-2">
+                <BrandLogo size="md" />
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  aria-label="Close navigation menu"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-xl cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
               {teams.length > 1 ? (
                 <select

@@ -137,9 +137,105 @@ export type SidebarTab =
   | 'payments'
   | 'urgent'
   | 'resources'
+  | 'logbook'
   | 'matches'
   | 'team'
   | 'changelog';
+
+export type LogbookCategory =
+  | 'New Feature'
+  | 'Enhancement'
+  | 'Bug Fix'
+  | 'UI/UX'
+  | 'Backend'
+  | 'Database'
+  | 'Deployment'
+  | 'Research'
+  | 'Technical Decision';
+
+export const LOGBOOK_CATEGORIES: readonly LogbookCategory[] = [
+  'New Feature',
+  'Enhancement',
+  'Bug Fix',
+  'UI/UX',
+  'Backend',
+  'Database',
+  'Deployment',
+  'Research',
+  'Technical Decision',
+] as const;
+
+export type LogbookStatus = 'completed' | 'in_progress' | 'planned';
+
+export const LOGBOOK_STATUS_LABELS: Record<LogbookStatus, string> = {
+  completed: 'Completed',
+  in_progress: 'In Progress',
+  planned: 'Planned',
+};
+
+export type LogbookSourceType = 'manual' | 'github_draft';
+
+export interface LogbookFeatureItem {
+  id: string;
+  title: string;
+  category: LogbookCategory;
+  status: LogbookStatus;
+  changes: string;
+  technologies: string;
+  bugsFixed: string;
+  notes: string;
+}
+
+export interface LogbookAttachment {
+  id: string;
+  label: string;
+  url: string;
+  kind: 'url' | 'upload';
+}
+
+export interface LogbookEntry {
+  id: string;
+  teamId: string;
+  dayNumber: number;
+  date: string;
+  phase: string;
+  title: string;
+  summary: string;
+  status: LogbookStatus;
+  sourceType: LogbookSourceType;
+  sourceRef: string;
+  notes: string;
+  features: LogbookFeatureItem[];
+  attachments: LogbookAttachment[];
+  authorUid: string;
+  authorName: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface LogbookEntryInput {
+  dayNumber: number;
+  date: string;
+  phase: string;
+  title: string;
+  summary: string;
+  status: LogbookStatus;
+  sourceType: LogbookSourceType;
+  sourceRef: string;
+  notes: string;
+  features: LogbookFeatureItem[];
+  attachments: LogbookAttachment[];
+}
+
+export const LOGBOOK_PHASE_SUGGESTIONS = [
+  'Project Initialization',
+  'Foundation & Auth',
+  'Core Features',
+  'API & Database',
+  'UI/UX Enhancements',
+  'Testing & Bug Fixes',
+  'Deployment & Polish',
+];
 
 export type ResourceCategory =
   | 'prep'
@@ -193,9 +289,12 @@ export type ActivityType =
   | 'resource_deleted'
   | 'note_added'
   | 'note_updated'
-  | 'note_deleted';
+  | 'note_deleted'
+  | 'logbook_added'
+  | 'logbook_updated'
+  | 'logbook_deleted';
 
-export type ActivityTargetType = 'opportunity' | 'resource' | 'payment' | 'note';
+export type ActivityTargetType = 'opportunity' | 'resource' | 'payment' | 'note' | 'logbook';
 
 export interface TeamActivity {
   id: string;
@@ -267,6 +366,23 @@ export const BLUEPRINT_LIMITS = {
   RES_TAGS_MAX: 200,
   ACT_TARGET_TITLE_MAX: 160,
   ACT_DETAIL_MAX: 240,
+  LOG_DAY_MAX: 10_000,
+  LOG_PHASE_MAX: 80,
+  LOG_TITLE_MAX: 160,
+  LOG_SUMMARY_MAX: 600,
+  LOG_SOURCE_REF_MAX: 240,
+  LOG_NOTES_MAX: 2500,
+  LOG_FEATURES_MAX: 20,
+  LOG_FEAT_ID_MAX: 64,
+  LOG_FEAT_TITLE_MAX: 160,
+  LOG_FEAT_CHANGES_MAX: 1500,
+  LOG_FEAT_TECH_MAX: 300,
+  LOG_FEAT_BUGS_MAX: 1000,
+  LOG_FEAT_NOTES_MAX: 1000,
+  LOG_ATTACHMENTS_MAX: 3,
+  LOG_ATT_LABEL_MAX: 120,
+  LOG_ATT_URL_MAX: 200_000,
+  LOG_DATE_PATTERN: /^\d{4}-\d{2}-\d{2}$/,
   MAX_FEE: 10_000_000,
   ID_PATTERN: /^[a-zA-Z0-9_-]+$/,
   CODE_PATTERN: /^[A-Z0-9_-]+$/,
